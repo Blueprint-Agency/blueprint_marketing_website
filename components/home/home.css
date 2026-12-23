@@ -275,7 +275,41 @@ html:has(.hm) {
   border-radius: 50%;
 }
 
-/* ---------- 2 pick your business ---------- */
+/* ---------- 2 the clients ---------- */
+.hm-chosen {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(56px, 8vh, 84px) var(--side) calc(clamp(24px, 6vh, 64px) + var(--cut));
+}
+.hm-wall {
+  display: grid;
+  flex: 1;
+  align-items: center;
+}
+.hm-wall ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(28px, 9vh, 110px) clamp(8px, 1.2vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hm-wall a {
+  display: block;
+}
+.hm-wall img {
+  width: 100%;
+  height: auto;
+  /* One ink for every mark. Colour on this page means a source. */
+  filter: grayscale(1) brightness(0.5) contrast(1.15);
+  transition: filter 0.3s;
+}
+.hm-wall li:hover img,
+.hm-wall a:focus-visible img {
+  filter: none;
+}
+
+/* ---------- 3 pick your business ---------- */
 .hm-business {
   padding: clamp(28px, 6vh, 64px) var(--side) calc(clamp(16px, 3vh, 32px) + var(--cut));
 }
@@ -354,7 +388,7 @@ html:has(.hm) {
   font-size: 16px;
 }
 
-/* ---------- 3 to 5 what we believe ---------- */
+/* ---------- 4 to 6 what we believe ---------- */
 .hm .two {
   display: grid;
   grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
@@ -383,7 +417,7 @@ html:has(.hm) {
   text-wrap: pretty;
 }
 
-/* ---------- 6 the report ---------- */
+/* ---------- 7 the report ---------- */
 .hm-proof {
   padding: clamp(64px, 5.5vw, 88px) var(--side) clamp(80px, 9vw, 140px);
 }
@@ -488,7 +522,7 @@ html:has(.hm) {
   font-size: 16px;
 }
 
-/* ---------- 7 the name ---------- */
+/* ---------- 8 the name ---------- */
 .hm-end {
   display: flex;
   flex-direction: column;
@@ -567,6 +601,10 @@ html:has(.hm) {
   }
   .hm .answer {
     min-height: 3.66em;
+  }
+  .hm-wall ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 3.4vh, 34px) 36px;
   }
   .hm .report {
     --z: 2.1;

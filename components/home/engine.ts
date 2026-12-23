@@ -8,8 +8,9 @@
  * scanned in the film is the same dot that ends up in the last letter.
  *
  * Scenes, in page order, matching the [data-scene] sections in Home.tsx:
- *   0 film and scan · 1 the street stands up · 2 streams into the website
- *   3 plan · 4 building · 5 skyline · 6 report · 7 the name
+ *   0 film and scan · 1 the street stands up · 2 client logos
+ *   3 streams into the website · 4 plan · 5 building · 6 skyline
+ *   7 report · 8 the name
  *
  * With prefers-reduced-motion there is no loop to follow: every scene is
  * drawn once, still, in its own section. Without WebGL it draws in 2D with a
@@ -29,6 +30,7 @@ export type Parts = {
   blue: HTMLElement;
   say: HTMLElement;
   shot: HTMLElement;
+  logos: HTMLElement;
 };
 
 /** Seven numbers a dot: x, y, radius, red, green, blue, alpha. */
@@ -109,6 +111,12 @@ export class Engine {
   private drawn2 = "";
   private pal: number[][] = [];
   private wq = -1;
+  private said = 0;
+  private met = 0;
+  private shown = 0;
+  private bk = "";
+  private bp: number[][] = [];
+  private bg = 0;
   private lit: Record<number, number> = {};
   private la: Record<string, number> = {};
   private pins: Pin[] = [];
@@ -316,7 +324,7 @@ export class Engine {
     if (Math.abs(goal - this.sp) < 0.0015) this.sp = goal;
     const dwell = (i: number) => (box[i].height > H + 2 ? this.c01(-box[i].top / (box[i].height - H)) : 0);
     this.d0 = this.d0 === undefined ? dwell(0) : this.d0 + (dwell(0) - this.d0) * k;
-    this.d3 = this.d3 === undefined ? dwell(3) : this.d3 + (dwell(3) - this.d3) * k;
+    this.d3 = this.d3 === undefined ? dwell(4) : this.d3 + (dwell(4) - this.d3) * k;
     this.low(secs[1]);
     const tx = this.mx > -1e3 ? this.mx / W - 0.5 : 0,
       ty = this.my > -1e3 ? this.my / H - 0.5 : 0;
@@ -324,7 +332,7 @@ export class Engine {
     this.py += (ty - this.py) * k * 0.5;
     const i0 = Math.min(box.length - 1, Math.floor(this.sp)),
       e = this.ease((this.sp - i0 - 0.08) / 0.84),
-      n = (this.n = this.ease((this.sp - 5.42) / 0.24));
+      n = (this.n = this.ease((this.sp - 6.42) / 0.24));
     root.style.backgroundColor = `rgb(${[238, 241, 243].map((c, i) => Math.round(c + ([11, 15, 23][i] - c) * n))})`;
     this.shade(n);
     secs.forEach((el, i) => {
@@ -340,7 +348,19 @@ export class Engine {
         q.style.opacity = String(o);
       });
     });
-    this.words(this.c01((this.sp - 0.72) / 0.5));
+    // The promise lights up by itself once it arrives. Tied to scroll it could
+    // be left half lit wherever a swipe happened to stop.
+    if (this.sp < 0.4) this.said = 0;
+    else if (this.sp > 0.72) this.said = Math.min(1, this.said + dt / 1.2);
+    this.words(this.said);
+    // Real logos take over from the dots, and hand back as the scene leaves
+    if (this.sp < 1.3) this.met = 0;
+    else if (this.sp > 1.85) this.met = Math.min(1, this.met + dt / 0.9);
+    this.shown =
+      this.ease((this.met - 0.3) / 0.7) *
+      this.c01((this.sp - 1.75) / 0.1) *
+      (1 - this.c01((this.sp - 2.04) / 0.16));
+    this.el.logos.style.opacity = String(this.shown);
     // Real report takes over from the dots
     const key = st.tab + "|" + st.client + "|" + W,
       sc = root.querySelector(".swipe")!;
@@ -349,7 +369,7 @@ export class Engine {
       this.wait = 0;
       sc.scrollLeft = sc.scrollWidth;
     }
-    if (this.sp > 5.8 && this.sp < 6.6) this.wait += dt;
+    if (this.sp > 6.8 && this.sp < 7.6) this.wait += dt;
     this.seen = this.ease((this.wait - 1.5) / 0.8);
     this.el.shot.style.opacity = String(this.seen);
 
@@ -358,19 +378,19 @@ export class Engine {
       g = this.sheetOf(pen, W, H, dpr);
     const X = this.scan(now, W, this.d0);
     this.hold = this.sp > 1.02;
-    const f = (i: number) => this.anchor(secs[i], H, W, !(i === 2 || i > 5));
+    const f = (i: number) => this.anchor(secs[i], H, W, !(i === 2 || i === 3 || i > 6));
     const fill = (o: Dots, i: number, p: number) => this.scene(o, N, i, p, f(i), t, W, H, X);
     let out: Dots;
-    const fam = i0 === 0 ? 0 : i0 === 3 || i0 === 4 ? 3 : -1;
+    const fam = i0 === 0 ? 0 : i0 === 4 || i0 === 5 ? 4 : -1;
     if (fam === 0) {
       fill(this.A, 0, e);
       out = this.A;
-    } else if (fam === 3) {
-      this.stage = i0 - 3 + e;
-      fill(this.A, 3, this.stage);
+    } else if (fam === 4) {
+      this.stage = i0 - 4 + e;
+      fill(this.A, 4, this.stage);
       out = this.A;
     } else {
-      this.stage = i0 < 3 ? 0 : 2;
+      this.stage = i0 < 4 ? 0 : 2;
       fill(this.A, i0, i0 === 1 ? 1 : this.stage);
       out = this.A;
       if (e > 0 && i0 + 1 < box.length) {
@@ -393,7 +413,7 @@ export class Engine {
       out = D;
     }
     this.prev.set(out);
-    if (this.sp < 5.6 || this.sp > 6.7) this.push(out, N);
+    if (this.sp < 6.6 || this.sp > 7.7) this.push(out, N);
     this.paint(cv, out, N, W, H, dpr, null, true);
     this.notes(g, i0, e, f, t, W, H, X);
   }
@@ -405,7 +425,8 @@ export class Engine {
       r = root.getBoundingClientRect(),
       N = (this.N = this.small ? 5000 : 14000);
     this.px = this.py = 0;
-    this.seen = 1;
+    this.seen = this.shown = 1;
+    this.el.logos.style.opacity = "1";
     this.el.shot.style.opacity = "1";
     this.words(1);
     this.d3 = 1;
@@ -420,9 +441,9 @@ export class Engine {
     secs.forEach((el, i) => {
       const b = box[i],
         y = b.top - r.top;
-      this.shade(i > 5 ? 1 : 0);
-      this.n = i > 5 ? 1 : 0;
-      this.stage = this.c01((i - 3) / 2) * 2;
+      this.shade(i > 6 ? 1 : 0);
+      this.n = i > 6 ? 1 : 0;
+      this.stage = this.c01((i - 4) / 2) * 2;
       const f = this.anchor(el, H, W, true),
         p = i === 1 ? 1 : i === 0 ? 0 : this.stage;
       this.scene(this.A, N, i, p, f, t, W, H, X);
@@ -635,9 +656,10 @@ export class Engine {
     X: number,
   ): void {
     if (i < 2) return this.people(o, N, p, W, H, i === 0 && p < 0.02 ? X : W + 60);
-    if (i === 2) return this.rivers(o, N, f, t);
-    if (i < 6) return this.building(o, N, f, p, t);
-    if (i === 6) return this.report(o, N, f);
+    if (i === 2) return this.clients(o, N, f);
+    if (i === 3) return this.rivers(o, N, f, t);
+    if (i < 7) return this.building(o, N, f, p, t);
+    if (i === 7) return this.report(o, N, f);
     return this.name(o, N, f, t);
   }
 
@@ -938,6 +960,50 @@ export class Engine {
     }
   }
 
+  // Every client's logo, sampled from the real image so the two line up exactly
+  private clients(o: Dots, N: number, f: Field) {
+    const imgs = [...f.el!.querySelectorAll("img")],
+      key = [
+        Math.round(f.w),
+        Math.round(f.h),
+        N,
+        imgs.filter((m) => m.complete && m.naturalWidth).length,
+      ].join();
+    if (key !== this.bk) {
+      const c = document.createElement("canvas"),
+        r = f.el!.getBoundingClientRect();
+      c.width = Math.ceil(f.w);
+      c.height = Math.ceil(f.h);
+      const g = c.getContext("2d", { willReadFrequently: true })!;
+      for (const m of imgs) {
+        if (!m.complete || !m.naturalWidth) continue;
+        const b = m.getBoundingClientRect();
+        g.drawImage(m, b.left - r.left, b.top - r.top, b.width, b.height);
+      }
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let p = this.small ? 1.6 : 2;
+      do {
+        p += 0.2;
+        this.bp = [];
+        for (let y = p / 2; y < c.height; y += p)
+          for (let x = p / 2; x < c.width; x += p)
+            if (d[((y | 0) * c.width + (x | 0)) * 4 + 3] > 110) this.bp.push([x, y]);
+      } while (this.bp.length > N * 0.97);
+      // Shuffled, so the crowd arrives everywhere at once instead of row by row
+      for (let i = this.bp.length - 1; i > 0; i--) {
+        const j = (i * 7919 + 13) % (i + 1);
+        [this.bp[i], this.bp[j]] = [this.bp[j], this.bp[i]];
+      }
+      this.bg = p;
+      this.bk = key;
+    }
+    const L = this.bp,
+      a = 1 - this.shown;
+    for (let i = 0; i < N; i++) {
+      if (i < L.length) this.put(o, i, f.x + L[i][0], f.y + L[i][1], this.bg * 0.46, 0, a);
+      else this.put(o, i, f.x + this.u[i] * f.w, f.y + this.v[i] * f.h, 0, 0, 0);
+    }
+  }
   private report(o: Dots, N: number, f: Field) {
     const sc = f.el!.parentElement!.getBoundingClientRect(),
       left = sc.left,
@@ -1137,11 +1203,11 @@ export class Engine {
         g.fillRect(X - 1.5, 0, 3, H);
       }
     }
-    if ((i === 2 && e < 0.2) || (i === 1 && e > 0.96)) this.ride(g, f(2), t, fs);
-    const s = i === 3 ? e : i === 4 ? 1 + e : i === 5 ? 2 : i === 2 && e > 0.9 ? 0 : -1,
-      gone = i === 5 ? 1 - e * 5 : i === 2 ? (e - 0.9) * 10 : 1;
+    if ((i === 3 && e < 0.2) || (i === 2 && e > 0.96)) this.ride(g, f(3), t, fs);
+    const s = i === 4 ? e : i === 5 ? 1 + e : i === 6 ? 2 : i === 3 && e > 0.9 ? 0 : -1,
+      gone = i === 6 ? 1 - e * 5 : i === 3 ? (e - 0.9) * 10 : 1;
     if (s < 0 || gone <= 0) return;
-    const F = f(i === 2 ? 3 : i),
+    const F = f(i === 3 ? 4 : i),
       V = this.view(F, s, t),
       m = this.mess,
       a0 = (1 - this.c01(s * 4)) * gone;

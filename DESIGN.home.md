@@ -12,6 +12,9 @@ coloured by where each person came from, routed into a business's website, built
 into a building, plotted as a real report, then gathered into the name. Dots
 move between sections; they are never swapped for a new set.
 
+**Clients.** Logos only, one ink, colour on hover (`lib/logos.ts`). A collage of
+client photos was tried and turned down.
+
 **Colour.** Paper `#EEF1F3`, ink `#14171C`, night `#0B0F17`. Blueprint blue
 `#1D4A94` belongs to the headlines and to Google SEO. The other colours are
 only ever a source: Google Ads `#CF4019`, Facebook Ads `#7B4BC2`, coming back

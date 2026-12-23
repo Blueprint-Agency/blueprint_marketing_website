@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import MobileMenu from "@/components/v2/MobileMenu";
 import { DRAFT, HEX, KINDS, LANES, REPORTS, TABS } from "@/lib/home";
+import { BRANDS } from "@/lib/logos";
 import { SERVICES, serviceHref } from "@/lib/services";
 import { SITE, WA } from "@/lib/site";
 import { Engine, type Choice } from "./engine";
@@ -123,6 +125,7 @@ export default function Home() {
   const blue = useRef<HTMLDivElement>(null);
   const say = useRef<HTMLParagraphElement>(null);
   const shot = useRef<HTMLDivElement>(null);
+  const logos = useRef<HTMLDivElement>(null);
   const engine = useRef<Engine | null>(null);
 
   useEffect(() => {
@@ -142,6 +145,7 @@ export default function Home() {
         blue: blue.current!,
         say: say.current!,
         shot: shot.current!,
+        logos: logos.current!,
       },
       { kind: 0, lane: 0, tab: 0, client: 0 },
       setPlaying,
@@ -244,6 +248,43 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* Logos only, in one ink. The client photo collage was tried and
+            turned down. The dots form each mark first, then it takes over. */}
+        <section id="clients" data-scene className="sec" style={scale(1.5)}>
+          <div className="stage hm-chosen">
+            <h2 className="big say">The businesses that chose us.</h2>
+            <div className="say hm-wall">
+              <div ref={logos}>
+                <ul data-field>
+                  {BRANDS.filter((b) => b.logo).map((b) => {
+                    const mark = (
+                      <Image
+                        src={b.logo!}
+                        alt={b.name}
+                        width={480}
+                        height={160}
+                        sizes="280px"
+                        loading="eager"
+                      />
+                    );
+                    return (
+                      <li key={b.slug}>
+                        {b.href ? (
+                          <a href={b.href} target="_blank" rel="noopener noreferrer">
+                            {mark}
+                          </a>
+                        ) : (
+                          mark
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             </div>
           </div>
         </section>
