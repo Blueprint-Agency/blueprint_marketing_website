@@ -66,12 +66,12 @@ export default function ServiceTabs({
 
   /**
    * Deep links. The nav's Services menu and the footer send readers to
-   * `/#svc-<id>` (see serviceHref in lib/services.ts). Nothing in the document
+   * `/services#svc-<id>` (see serviceHref in lib/services.ts). Nothing in the document
    * carries that id, so the browser jumps nowhere and this is the only thing
    * that reacts: the group that owns the service selects it and scrolls
    * itself into view, and the other group ignores it.
    *
-   * hashchange as well as mount, because arriving from the home page itself
+   * hashchange as well as mount, because arriving from the services page itself
    * changes only the hash and never remounts this component.
    */
   useEffect(() => {

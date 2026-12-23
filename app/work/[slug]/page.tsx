@@ -52,7 +52,7 @@ export default async function CaseStudy({
 
       <main id="main" className="band">
         <article className="shell col">
-          <Link className="back-link" href="/#who">
+          <Link className="back-link" href="/services#who">
             Back to the work
           </Link>
 

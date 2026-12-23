@@ -72,6 +72,7 @@ export const viewport: Viewport = {
    the production build and can be audited against the render. */
 const CONTRACT = `<!--
   IMPECCABLE DIRECTION CONTRACT: "PLAIN"
+  Every page except the home page, which has its own: see DESIGN.home.md.
 
   THESIS: We get local businesses more customers, and here are six real
   ones you can open in a new tab. Refuses a governing metaphor entirely

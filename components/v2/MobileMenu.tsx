@@ -145,20 +145,20 @@ export default function MobileMenu() {
               <h2 className="nav-sheet-head">The rest of the site</h2>
               <ul className="nav-sheet-list">
                 <li>
-                  <Link className="nav-sheet-item" href="/#who" onClick={() => close()}>
+                  <Link className="nav-sheet-item" href="/services#who" onClick={() => close()}>
                     <span>Who it&rsquo;s for</span>
                   </Link>
                 </li>
                 <li>
-                  <Link className="nav-sheet-item" href="/#faq" onClick={() => close()}>
+                  <Link className="nav-sheet-item" href="/services#faq" onClick={() => close()}>
                     <span>FAQ</span>
                   </Link>
                 </li>
-                {/* Only anchors that exist on the home page. There is no
+                {/* Only anchors that exist on /services. There is no
                     #work section: the case studies are reached from the
                     logo wall inside #fix. */}
                 <li>
-                  <Link className="nav-sheet-item" href="/#services" onClick={() => close()}>
+                  <Link className="nav-sheet-item" href="/services" onClick={() => close()}>
                     <span>All services</span>
                   </Link>
                 </li>

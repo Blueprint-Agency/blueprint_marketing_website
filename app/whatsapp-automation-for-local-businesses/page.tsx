@@ -258,7 +258,7 @@ export default function WhatsAppAutomationPage() {
         <section className="wa-open">
           <div className="shell wa-open-grid">
             <div>
-              <Link className="back-link" href="/#services">
+              <Link className="back-link" href="/services">
                 All services
               </Link>
               <h1 className="h1" style={{ maxWidth: "17ch", marginTop: 34 }}>

@@ -1,0 +1,613 @@
+/* The home page. Scoped under .hm; nothing here reaches another page.
+   Paper, ink and four source colours by day, the same four lifted by night.
+   The night ground is painted by engine.ts as the report arrives. */
+
+html:has(.hm) {
+  background: #eef1f3;
+}
+.hm {
+  /* One screen, measured with a phone's address bar hidden, so the pinned
+     scenes do not jump when it slides away. --cut is what the bar covers. */
+  --H: 100lvh;
+  --cut: calc(100lvh - 100svh);
+  --side: clamp(20px, 3.4vw, 52px);
+  --glide: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  background-color: #eef1f3;
+  color: #14171c;
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.hm ::selection {
+  background: #1d4a94;
+  color: #fff;
+}
+.hm a {
+  color: inherit;
+}
+.hm button {
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.hm a:focus-visible,
+.hm button:focus-visible,
+.hm .swipe:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 5px;
+}
+.hm-probe {
+  position: absolute;
+  width: 0;
+  height: var(--H);
+  visibility: hidden;
+}
+
+/* ---------- the dots ---------- */
+.hm-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.hm .lay {
+  position: sticky;
+  top: 0;
+  height: 0;
+}
+.hm canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+}
+
+/* ---------- scenes ---------- */
+.hm .sec {
+  position: relative;
+  height: calc(var(--H) * var(--k, 1.5));
+}
+.hm .stage {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: var(--H);
+  overflow: hidden;
+}
+.hm .dark {
+  position: relative;
+  min-height: var(--H);
+  color: #fff;
+}
+.hm .up {
+  position: relative;
+  z-index: 2;
+}
+.hm-fill {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- links and choices ---------- */
+.hm .door {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition: background-size 0.5s var(--glide);
+}
+.hm .door:hover,
+.hm .door:focus-visible {
+  background-size: 100% 2px;
+}
+.hm .go {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+}
+.hm .go:hover {
+  text-decoration-thickness: 4px;
+}
+.hm .pick {
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0% 3px no-repeat;
+  text-align: left;
+  transition:
+    background-size 0.5s var(--glide),
+    color 0.3s;
+}
+.hm .pick[aria-pressed="true"] {
+  background-size: 100% 3px;
+}
+.hm .pick-kind {
+  min-height: 0;
+  padding: 0;
+  background-position: 0 96%;
+}
+.hm .pick-lane {
+  padding: 10px 0;
+  background-position: 0 calc(100% - 8px);
+  font-weight: 600;
+  font-size: clamp(17px, 1.7vw, 25px);
+  letter-spacing: -0.015em;
+}
+.hm .pick-lane[aria-pressed="true"] {
+  background-size: 100% 2px;
+}
+.hm-note {
+  padding: 1px 8px;
+  background: #ffe58a;
+  color: #14171c;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.hm .hint {
+  display: none;
+}
+
+/* ---------- 0 the film ---------- */
+.hm-film {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.hm .hm-film .stage {
+  z-index: 0;
+  background: #3b3f45;
+}
+.hm-film video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+.hm-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(12, 18, 30, 0.68),
+    rgba(12, 18, 30, 0) 17%,
+    rgba(12, 18, 30, 0) 40%,
+    rgba(12, 18, 30, 0.6) 70%,
+    rgba(12, 18, 30, 0.84)
+  );
+}
+.hm-sheet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: #eef1f3;
+}
+.hm-pale {
+  color: #fff;
+}
+.hm-blue {
+  color: #1d4a94;
+  pointer-events: none;
+  clip-path: inset(0 100% 0 0);
+}
+.hm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px var(--side);
+}
+.hm-name {
+  font-size: 23px;
+  font-weight: 600;
+  font-stretch: 118%;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.hm-nav {
+  display: flex;
+  gap: 38px;
+  font-size: 17px;
+}
+.hm-title {
+  position: absolute;
+  left: var(--side);
+  bottom: calc(clamp(92px, 6.6vw, 106px) + var(--cut));
+  margin: 0;
+  font-weight: 500;
+  font-stretch: 120%;
+  font-size: clamp(46px, 10.4vw, 240px);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+}
+.hm-play {
+  position: absolute;
+  right: clamp(16px, 3.4vw, 52px);
+  bottom: calc(24px + var(--cut));
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #1d4a94;
+  color: #fff;
+}
+.hm-menu {
+  display: none;
+}
+
+/* ---------- 1 the promise ---------- */
+.hm-tagline {
+  padding: clamp(56px, 8vh, 84px) var(--side) 0;
+}
+.hm-say {
+  max-width: 16em;
+  margin: 0;
+  color: #1d4a94;
+  font-weight: 500;
+  font-stretch: 114%;
+  font-size: clamp(32px, 5vw, 78px);
+  line-height: 1.06;
+  letter-spacing: -0.036em;
+}
+.hm .key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 600;
+  font-size: 17px;
+}
+.hm .key li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.hm .key i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+/* ---------- 2 pick your business ---------- */
+.hm-business {
+  padding: clamp(28px, 6vh, 64px) var(--side) calc(clamp(16px, 3vh, 32px) + var(--cut));
+}
+.hm-column {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.hm-sentence {
+  font-weight: 500;
+  font-stretch: 116%;
+  font-size: clamp(23px, min(3.5vw, 5.9vh), 56px);
+  line-height: 1.22;
+  letter-spacing: -0.034em;
+}
+.hm-sentence h2 {
+  margin: 0;
+  font: inherit;
+  font-stretch: inherit;
+  letter-spacing: inherit;
+}
+.hm .pickrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5em;
+}
+.hm .answer {
+  max-width: 24em;
+  min-height: 2.44em;
+  margin: clamp(10px, 1.2vw, 18px) 0 0;
+  text-wrap: balance;
+  transition: color 0.4s;
+}
+.hm-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  min-height: 32px;
+  margin-top: 10px;
+  font-weight: 600;
+  font-size: clamp(17px, 1.4vw, 20px);
+}
+.hm-streams {
+  position: relative;
+  flex: 1 1 260px;
+  min-height: 240px;
+  max-height: 480px;
+  margin-top: clamp(14px, 2.4vh, 30px);
+}
+.hm .lane {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  height: 25%;
+}
+.hm-site {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  text-align: right;
+}
+.hm .hm-site {
+  font-weight: 600;
+  font-size: clamp(15px, 1.5vw, 21px);
+  letter-spacing: -0.015em;
+}
+.hm-small {
+  margin: 12px 0 0;
+  color: #59626f;
+  font-size: 16px;
+}
+
+/* ---------- 3 to 5 what we believe ---------- */
+.hm .two {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 2vw;
+  padding: 0 var(--side) var(--cut);
+}
+.hm .two [data-field] {
+  height: min(78vh, calc(var(--H) * 0.84), 56vw);
+  margin-right: -1vw;
+}
+.hm .big {
+  margin: 0;
+  color: #1d4a94;
+  font-weight: 500;
+  font-stretch: 116%;
+  font-size: clamp(34px, 5.2vw, 84px);
+  line-height: 1.04;
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+}
+.hm-body {
+  max-width: 24em;
+  margin: 22px 0 0;
+  font-size: clamp(18px, 1.5vw, 21px);
+  text-wrap: pretty;
+}
+
+/* ---------- 6 the report ---------- */
+.hm-proof {
+  padding: clamp(64px, 5.5vw, 88px) var(--side) clamp(80px, 9vw, 140px);
+}
+.hm-proof h2 {
+  margin: 0;
+  font-weight: 500;
+  font-stretch: 116%;
+  font-size: clamp(32px, 4vw, 60px);
+  line-height: 1.04;
+  letter-spacing: -0.036em;
+}
+.hm-tabs,
+.hm-clients {
+  display: flex;
+  flex-wrap: wrap;
+  font-weight: 600;
+}
+.hm-tabs {
+  gap: 4px clamp(14px, 2.6vw, 40px);
+  margin-top: clamp(20px, 2vw, 30px);
+  font-size: clamp(17px, 1.7vw, 24px);
+}
+.hm-clients {
+  gap: 4px clamp(14px, 1.8vw, 26px);
+}
+.hm .report {
+  --z: 1;
+  position: relative;
+  max-width: 1340px;
+  margin-top: 22px;
+  border: 1px solid #4a556b;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.hm-shot {
+  opacity: 0;
+}
+.hm-white {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+}
+.hm-crop {
+  position: relative;
+  height: 0;
+  overflow: hidden;
+}
+.hm-chart {
+  width: calc(var(--z) * 100%);
+}
+.hm-crop img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--z) * 100%);
+  max-width: none;
+  height: auto;
+}
+.hm-chart img {
+  width: 100%;
+}
+.hm [data-empty] :is(.hm-white, img) {
+  display: none;
+}
+.hm .swipe {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.hm-wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.hm-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px 56px;
+  margin-top: 20px;
+}
+.hm-reading > :first-child {
+  flex: 1 1 420px;
+  max-width: 44em;
+}
+.hm-read {
+  margin: 0;
+  font-weight: 500;
+  font-size: clamp(20px, 1.8vw, 26px);
+  line-height: 1.35;
+}
+.hm-source {
+  margin: 8px 0 0;
+  color: #c3cbda;
+  font-size: 16px;
+}
+.hm-who {
+  margin: 12px 0 0;
+  font-size: 16px;
+}
+
+/* ---------- 7 the name ---------- */
+.hm-end {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 60px var(--side) calc(34px + var(--cut));
+}
+.hm-word {
+  height: clamp(84px, 26vw, 460px);
+  margin: auto 0;
+}
+.hm-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-bottom: 30px;
+  color: #c3cbda;
+  font-size: 16px;
+}
+.hm-base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px 48px;
+}
+.hm-wa {
+  font-weight: 600;
+  font-size: clamp(20px, 2vw, 28px);
+}
+
+/* ---------- phones and small tablets ---------- */
+@media (max-width: 859px) {
+  .hm-nav {
+    display: none;
+  }
+  .hm-menu {
+    /* The site's shared phone menu, on this page's night ground. */
+    --hero-ground: #0b0f17;
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 50;
+    display: block;
+    color: #fff;
+  }
+  .hm .hm-menu .nav-burger {
+    position: relative;
+    z-index: 51;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    border-radius: 50%;
+    background: #1d4a94;
+  }
+  .hm .hm-menu .nav-sheet {
+    top: 0;
+    padding-top: 44px;
+    border: 0;
+  }
+  .hm .hm-menu .nav-sheet-head {
+    font-family: inherit;
+    font-size: 15px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+@media (max-width: 760px) {
+  .hm .hint {
+    display: inline;
+  }
+  .hm .lane {
+    align-items: flex-start;
+  }
+  .hm .pick-kind {
+    min-height: 40px;
+  }
+  .hm .answer {
+    min-height: 3.66em;
+  }
+  .hm .report {
+    --z: 2.1;
+  }
+  .hm .two {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0;
+    padding-top: clamp(56px, 9vh, 84px);
+  }
+  .hm .two [data-field] {
+    height: 100%;
+    margin: 0;
+  }
+  .hm .key {
+    gap: 4px 18px;
+    margin-top: 16px;
+    font-size: 15px;
+  }
+}
+
+/* ---------- motion switched off ----------
+   Nothing pins and nothing moves: each scene is one still picture in its own
+   section, and the canvas is as tall as the page. engine.ts reads the same
+   query, so the two cannot disagree. */
+@media (prefers-reduced-motion: reduce) {
+  .hm .sec {
+    height: var(--H);
+  }
+  .hm .stage {
+    position: relative;
+  }
+  .hm .lay {
+    position: absolute;
+    left: 0;
+  }
+  .hm .dark {
+    background: #0b0f17;
+  }
+  .hm :is(.door, .pick, .answer) {
+    transition: none;
+  }
+}

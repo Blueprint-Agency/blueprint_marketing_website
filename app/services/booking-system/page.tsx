@@ -160,7 +160,7 @@ export default function BookingSystemPage() {
         <section className="bkh-open">
           <div className="shell bkh-grid">
             <div>
-              <Link className="back-link" href="/#services">
+              <Link className="back-link" href="/services">
                 All services
               </Link>
               {/* No descenders in the italic phrase. The display

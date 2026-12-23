@@ -4,6 +4,19 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
 
   /**
+   * Notes to ourselves on the home page (yellow, see lib/home.ts) show while
+   * developing and on Vercel previews. Anywhere else, including the live site,
+   * they are off, so a forgotten placeholder cannot ship.
+   */
+  env: {
+    NEXT_PUBLIC_DRAFT:
+      process.env.NODE_ENV === "development" ||
+      process.env.VERCEL_ENV === "preview"
+        ? "1"
+        : "",
+  },
+
+  /**
    * Client proposals live as standalone documents in public/proposals.
    *
    * They are not app routes and deliberately do not import plain.css: each

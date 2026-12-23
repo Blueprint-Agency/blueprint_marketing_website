@@ -190,7 +190,7 @@ export default function WebDesignPage() {
             WhatsApp button own the first screen. */}
         <section className="svc-open">
           <div className="shell">
-            <Link className="back-link" href="/#services">
+            <Link className="back-link" href="/services">
               All services
             </Link>
 

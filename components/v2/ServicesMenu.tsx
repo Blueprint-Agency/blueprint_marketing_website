@@ -10,7 +10,7 @@ import { SERVICES, serviceHref } from "@/lib/services";
  *
  * WHY A MENU AND NOT A LINK
  * -------------------------
- * "Services" used to be an anchor to `/#services`. That is fine on the home
+ * "Services" used to be an anchor to a band on one page. That is fine on that
  * page and useless everywhere else: from a case study or the video page it
  * throws the reader back to the top of a different document to hunt for a
  * band. It also hid the whole offer behind one word — a visitor could not
@@ -117,8 +117,8 @@ export default function ServicesMenu() {
    */
   const onPick = (href: string) => {
     setOpen(false);
-    if (!href.startsWith("/#") || typeof window === "undefined") return;
-    if (window.location.pathname === "/" && window.location.hash === href.slice(1)) {
+    if (!href.startsWith("/services#") || typeof window === "undefined") return;
+    if (window.location.pathname === "/services" && window.location.hash === href.slice(9)) {
       window.dispatchEvent(new Event("hashchange"));
     }
   };
@@ -187,8 +187,8 @@ export default function ServicesMenu() {
 
         <Link
           className="nav-menu-all"
-          href="/#services"
-          onClick={() => onPick("/#services")}
+          href="/services"
+          onClick={() => onPick("/services")}
         >
           See all services
         </Link>

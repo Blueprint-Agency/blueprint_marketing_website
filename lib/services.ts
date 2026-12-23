@@ -190,7 +190,7 @@ export const SERVICE_PAGES: Record<string, string> = {
  * Where a service's name should link.
  *
  * A service with a page of its own links to it. Everything else links to the
- * home page's services section, deep-linked to that service's own tab —
+ * /services page, deep-linked to that service's own tab —
  * `#svc-<id>` is read by ServiceTabs, which selects the tab and scrolls the
  * section into view. Deliberately NOT an element id: no element carries it,
  * so the browser jumps nowhere and ServiceTabs owns the whole behaviour.
@@ -201,7 +201,7 @@ export const SERVICE_PAGES: Record<string, string> = {
  * to a real page by adding a line to SERVICE_PAGES above.
  */
 export function serviceHref(id: string): string {
-  return SERVICE_PAGES[id] ?? `/#svc-${id}`;
+  return SERVICE_PAGES[id] ?? `/services#svc-${id}`;
 }
 
 /** Buyer qualification — the "you're probably here because" pattern. */
@@ -304,7 +304,7 @@ export const WHY: { title: string; body: string }[] = [
     // Correct on both counts — it described the reader back to himself and
     // told him what he does not have, which the rest of the page already
     // demonstrates by simply being written in plain words.
-    title: "We spend your money last",
+    title: "We start with what pays back first",
     body: "Before anything is bought or built, we look at what you already have and find where people are actually dropping off. Often the first fix is a page or a follow-up step you own already, and it costs a fraction of the ad budget that would have papered over it. More traffic is the easiest thing for an agency to sell you, and it is rarely the first thing you need.",
   },
 ];
@@ -346,10 +346,10 @@ export const FAQ: Faq[] = [
     ],
   },
   {
-    q: "Why do you not show results and percentages?",
+    q: "Why do you not publish an average result?",
     a: [
       "Because we do not have an agency-wide figure we could honestly defend, and a number without a source is just decoration.",
-      "Results belong to each client and each client's own numbers. Ask us about a specific business like yours in the chat and we will tell you what we are able to share.",
+      "Results belong to each client and each client's own numbers, which is why our home page shows individual clients' own Google reports instead. Ask us about a business like yours in the chat and we will tell you what we are able to share.",
     ],
   },
   {

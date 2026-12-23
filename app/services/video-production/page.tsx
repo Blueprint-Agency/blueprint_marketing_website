@@ -108,7 +108,7 @@ export default function VideoProductionPage() {
             instead of after it. */}
         <section className="vp-open">
           <div className="shell">
-            <Link className="back-link vp-back" href="/#services">
+            <Link className="back-link vp-back" href="/services">
               All services
             </Link>
 

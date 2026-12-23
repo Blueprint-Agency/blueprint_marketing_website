@@ -313,7 +313,7 @@ export default function CustomSolutionsPage() {
         <section className="wa-open cs-open">
           <div className="shell wa-open-grid">
             <div>
-              <Link className="back-link" href="/#services">
+              <Link className="back-link" href="/services">
                 All services
               </Link>
               <h1 className="h1" style={{ maxWidth: "16ch", marginTop: 34 }}>

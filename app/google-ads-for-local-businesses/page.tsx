@@ -141,7 +141,7 @@ export default function GoogleAdsPage() {
         <section className="svc-open">
           <div className="shell seo-hero">
             <div>
-              <Link className="back-link" href="/#services">
+              <Link className="back-link" href="/services">
                 All services
               </Link>
 

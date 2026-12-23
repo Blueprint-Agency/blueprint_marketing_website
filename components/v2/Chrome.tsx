@@ -15,14 +15,14 @@ import ServicesMenu from "./ServicesMenu";
  * from. Previously each page carried its own copy and the two worlds' navs
  * disagreed about what the site even was.
  *
- * The nav links point at homepage anchors, so they are absolute (`/#services`)
- * rather than bare fragments. On a case study page a bare `#services` would
+ * The nav links point at sections of /services, so they are absolute
+ * (`/services#who`) rather than bare fragments. On a case study page a bare `#who` would
  * scroll to nothing.
  */
 
 /**
  * `overHero` is passed only by a page whose first viewport is a dark hero —
- * in practice, the homepage. It lets the nav go see-through so the hero's
+ * at present none: it was the old homepage. It lets the nav go see-through so the hero's
  * mesh grid runs behind it, and switches it to frosted glass on scroll.
  *
  * It has to be opt-in rather than automatic. This nav is shared chrome: on a
@@ -57,13 +57,13 @@ export function Nav({ overHero }: { overHero?: boolean } = {}) {
         </Link>
         <nav className="nav-links" aria-label="Main">
           {/* Services is a menu rather than an anchor. See ServicesMenu:
-              from any page that is not the home page, `/#services` sent the
+              from any page that is not the services page, a plain link sent the
               reader to the top of another document to go looking. */}
           <ServicesMenu />
-          <a href="/#who" className="nav-link hide-md">
+          <a href="/services#who" className="nav-link hide-md">
             Who it&rsquo;s for
           </a>
-          <a href="/#faq" className="nav-link hide-md">
+          <a href="/services#faq" className="nav-link hide-md">
             FAQ
           </a>
           <a
@@ -110,7 +110,7 @@ export function Footer() {
               {/* One rule for where a service links, shared with the nav's
                   Services menu: serviceHref() in lib/services.ts. A service
                   with a page goes to it, the rest to their own tab in the
-                  home page's services section. */}
+                  services page. */}
               {attract.map((s) => (
                 <li key={s.id}>
                   <Link className="foot-link" href={serviceHref(s.id)}>
@@ -153,7 +153,7 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a className="foot-link" href="/#faq">
+                <a className="foot-link" href="/services#faq">
                   FAQ
                 </a>
               </li>
