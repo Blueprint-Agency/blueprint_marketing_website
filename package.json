@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "site:original": "node scripts/switch-site.mjs original",
+    "site:skyline": "node scripts/switch-site.mjs skyline"
   },
   "dependencies": {
     "@paper-design/shaders-react": "^0.0.78",
