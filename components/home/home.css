@@ -107,33 +107,52 @@ html:has(.hm) {
 .hm .go:hover {
   text-decoration-thickness: 4px;
 }
-.hm .pick {
+/* A choice you can press. Round, so it never reads as one of the square
+   labels the dots carry. --c is the colour it fills with. */
+.hm .opt {
+  --c: #14171c;
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
-  padding: 8px 0;
-  border: 0;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0% 3px no-repeat;
-  text-align: left;
+  padding: 0.3em 0.85em;
+  border: 1.5px solid #78818f;
+  border-radius: 99px;
+  background: #fff;
+  color: #14171c;
+  white-space: nowrap;
+  touch-action: manipulation;
   transition:
-    background-size 0.5s var(--glide),
-    color 0.3s;
+    background-color 0.25s,
+    border-color 0.25s,
+    color 0.25s,
+    box-shadow 0.35s var(--glide),
+    transform 0.35s var(--glide);
 }
-.hm .pick[aria-pressed="true"] {
-  background-size: 100% 3px;
+.hm .opt[aria-pressed="true"] {
+  border-color: var(--c);
+  background: var(--c);
+  color: #fff;
 }
-.hm .pick-kind {
-  min-height: 0;
-  padding: 0;
-  background-position: 0 96%;
+.hm .opt:active {
+  transform: scale(0.97);
 }
-.hm .pick-lane {
-  padding: 10px 0;
-  background-position: 0 calc(100% - 8px);
-  font-weight: 600;
-  font-size: clamp(17px, 1.7vw, 25px);
-  letter-spacing: -0.015em;
+.hm .opt:focus-visible {
+  outline-color: var(--c);
+  outline-offset: 3px;
 }
-.hm .pick-lane[aria-pressed="true"] {
-  background-size: 100% 2px;
+.hm-streams[data-near="0"] [data-lane="0"]:not([aria-pressed="true"]),
+.hm-streams[data-near="1"] [data-lane="1"]:not([aria-pressed="true"]),
+.hm-streams[data-near="2"] [data-lane="2"]:not([aria-pressed="true"]),
+.hm-streams[data-near="3"] [data-lane="3"]:not([aria-pressed="true"]),
+.hm-streams[data-near="4"] [data-lane="4"]:not([aria-pressed="true"]) {
+  border-color: var(--c);
+  box-shadow: 0 6px 16px -6px rgba(20, 23, 28, 0.35);
+}
+@media (hover: hover) {
+  .hm .pickrow .opt:hover:not([aria-pressed="true"]) {
+    border-color: var(--c);
+    box-shadow: 0 6px 16px -6px rgba(20, 23, 28, 0.35);
+  }
 }
 .hm-note {
   padding: 1px 8px;
@@ -334,13 +353,22 @@ html:has(.hm) {
 .hm .pickrow {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.5em;
+  align-items: center;
+  gap: 8px 0.26em;
+}
+.hm .pickrow h2 {
+  margin-right: 0.12em;
+}
+.hm .pickrow .opt {
+  padding: 0.2em 0.68em 0.24em;
+  font-weight: 500;
+  font-size: 0.74em;
+  letter-spacing: -0.026em;
 }
 .hm .answer {
   max-width: 24em;
   min-height: 2.44em;
-  margin: clamp(10px, 1.2vw, 18px) 0 0;
+  margin: clamp(14px, 2.4vh, 26px) 0 0;
   text-wrap: balance;
   transition: color 0.4s;
 }
@@ -353,34 +381,74 @@ html:has(.hm) {
   font-weight: 600;
   font-size: clamp(17px, 1.4vw, 20px);
 }
+.hm :is(.hm-links, .hm-reading) .go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+:is(.hm-links, .hm-reading) .go svg {
+  width: 1em;
+  height: 1em;
+  stroke-width: 2.6;
+  transition: transform 0.35s var(--glide);
+}
+:is(.hm-links, .hm-reading) .go:hover svg {
+  transform: translateX(4px);
+}
+.hm-ask {
+  margin: clamp(18px, 3.4vh, 40px) 0 0;
+  font-weight: 600;
+  font-size: clamp(17px, 1.4vw, 20px);
+}
+/* engine.ts draws in this box. the lane width and --r repeat its sums (see road()), so
+   the streams start beside the buttons and the globe sits above its own. */
 .hm-streams {
+  container-type: size;
   position: relative;
-  flex: 1 1 260px;
-  min-height: 240px;
+  flex: 1 1 240px;
+  min-height: 230px;
   max-height: 480px;
-  margin-top: clamp(14px, 2.4vh, 30px);
+  margin-top: 6px;
 }
 .hm .lane {
   position: absolute;
   left: 0;
   display: flex;
   align-items: center;
+  width: clamp(168px, 15.5cqw, 212px);
   height: 25%;
 }
-.hm-site {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  min-height: 44px;
-  padding: 8px 0;
-  border: 0;
-  background: none;
-  text-align: right;
-}
-.hm .hm-site {
+.hm .opt-lane {
+  gap: 0.55em;
+  width: 100%;
   font-weight: 600;
-  font-size: clamp(15px, 1.5vw, 21px);
-  letter-spacing: -0.015em;
+  font-size: clamp(16px, 1.35cqw, 19px);
+  letter-spacing: -0.012em;
+}
+.hm .opt-lane::before {
+  content: "";
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: var(--c);
+  transition: background-color 0.25s;
+}
+.hm .opt-lane[aria-pressed="true"]::before {
+  background: #fff;
+}
+.hm-site {
+  --r: min(120px, 24cqh);
+  position: absolute;
+  top: calc(50% + var(--r) + 12px);
+  right: 0;
+  display: flex;
+  justify-content: center;
+  min-width: calc(var(--r) * 2 + 60px);
+}
+.hm .hm-site .opt {
+  font-weight: 600;
+  font-size: clamp(16px, 1.35cqw, 19px);
+  letter-spacing: -0.012em;
 }
 .hm-small {
   margin: 12px 0 0;
@@ -429,25 +497,76 @@ html:has(.hm) {
   line-height: 1.04;
   letter-spacing: -0.036em;
 }
-.hm-tabs,
+.hm-proof h2 span {
+  color: #7aa4f5;
+}
+.hm-flagship {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px 5vw;
+  max-width: 1340px;
+  margin-top: clamp(18px, 2vw, 30px);
+}
+.hm-flagship dl {
+  margin: 0;
+  font-size: clamp(17px, 1.35vw, 20px);
+}
+.hm-flagship dl div {
+  display: flex;
+  gap: 0.9em;
+}
+.hm-flagship dl div + div {
+  margin-top: 4px;
+}
+.hm-flagship dt {
+  flex: 0 0 2.7em;
+  color: #7aa4f5;
+  font-weight: 600;
+}
+.hm-flagship dd {
+  margin: 0;
+}
+.hm-choose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  margin-top: clamp(24px, 2.8vw, 40px);
+}
+.hm-choose p {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(17px, 1.35vw, 20px);
+}
 .hm-clients {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px;
+}
+.hm .hm-clients .opt {
+  --c: #fff;
+  border-color: #9aa6bc;
+  background: transparent;
+  color: #fff;
   font-weight: 600;
+  font-size: 17px;
 }
-.hm-tabs {
-  gap: 4px clamp(14px, 2.6vw, 40px);
-  margin-top: clamp(20px, 2vw, 30px);
-  font-size: clamp(17px, 1.7vw, 24px);
+.hm .hm-clients .opt[aria-pressed="true"] {
+  border-color: #fff;
+  background: #fff;
+  color: #14171c;
 }
-.hm-clients {
-  gap: 4px clamp(14px, 1.8vw, 26px);
+@media (hover: hover) {
+  .hm .hm-clients .opt:hover:not([aria-pressed="true"]) {
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+  }
 }
 .hm .report {
   --z: 1;
   position: relative;
   max-width: 1340px;
-  margin-top: 22px;
+  margin-top: 18px;
   border: 1px solid #4a556b;
   border-radius: 10px;
   overflow: hidden;
@@ -479,20 +598,10 @@ html:has(.hm) {
 .hm-chart img {
   width: 100%;
 }
-.hm [data-empty] :is(.hm-white, img) {
-  display: none;
-}
 .hm .swipe {
   position: relative;
   overflow-x: auto;
   overflow-y: hidden;
-}
-.hm-wait {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
 }
 .hm-reading {
   display: flex;
@@ -502,9 +611,10 @@ html:has(.hm) {
   gap: 18px 56px;
   margin-top: 20px;
 }
-.hm-reading > :first-child {
+.hm-reading .hm-source {
   flex: 1 1 420px;
-  max-width: 44em;
+  max-width: 54em;
+  margin: 0;
 }
 .hm-read {
   margin: 0;
@@ -595,9 +705,56 @@ html:has(.hm) {
   }
   .hm .lane {
     align-items: flex-start;
+    width: auto;
   }
-  .hm .pick-kind {
-    min-height: 40px;
+  .hm .opt-lane {
+    position: relative;
+    min-height: 34px;
+    padding: 4px 12px;
+    font-size: 15px;
+  }
+  .hm .opt-lane::after,
+  .hm .hm-site .opt::after {
+    /* a full-size target round a smaller button */
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+  }
+  .hm-site {
+    --r: 34px;
+    min-width: 0;
+  }
+  .hm .hm-site .opt {
+    position: relative;
+    min-height: 34px;
+    padding: 4px 12px;
+    font-size: 15px;
+  }
+  .hm .pickrow {
+    gap: 8px;
+  }
+  .hm .pickrow h2 {
+    /* its own line, level with the menu button, so no choice sits under it */
+    flex: 0 0 100%;
+    margin: 0;
+  }
+  /* Three links share one line, so the streams below never jump */
+  .hm-links[data-many] {
+    gap: 8px 18px;
+    font-size: 16px;
+  }
+  .hm-links[data-many] :is(.see, svg) {
+    display: none;
+  }
+  .hm-streams {
+    min-height: 200px;
+  }
+  .hm-ask {
+    margin-top: clamp(12px, 2.6vh, 28px);
+  }
+  .hm .pickrow .opt {
+    padding: 0.2em 0.8em 0.24em;
+    font-size: max(16px, 0.74em);
   }
   .hm .answer {
     min-height: 3.66em;
@@ -608,6 +765,23 @@ html:has(.hm) {
   }
   .hm .report {
     --z: 2.1;
+  }
+  .hm-flagship {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hm-proof h2 span {
+    display: block;
+  }
+  .hm-clients {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    width: 100%;
+  }
+  .hm .hm-clients .opt {
+    justify-content: center;
+    padding: 0.3em 0;
+    font-size: 15px;
   }
   .hm .two {
     grid-template-columns: minmax(0, 1fr);
@@ -645,7 +819,7 @@ html:has(.hm) {
   .hm .dark {
     background: #0b0f17;
   }
-  .hm :is(.door, .pick, .answer) {
+  .hm :is(.door, .opt, .answer) {
     transition: none;
   }
 }

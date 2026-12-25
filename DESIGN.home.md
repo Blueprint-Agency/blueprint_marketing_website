@@ -17,20 +17,25 @@ client photos was tried and turned down.
 
 **Colour.** Paper `#EEF1F3`, ink `#14171C`, night `#0B0F17`. Blueprint blue
 `#1D4A94` belongs to the headlines and to Google SEO. The other colours are
-only ever a source: Google Ads `#CF4019`, Facebook Ads `#7B4BC2`, coming back
+only ever a source: Google Ads `#CF4019`, Facebook Ads `#7B4BC2`, WhatsApp
 `#0E7A5A`. None of them decorates.
 
 **Type.** Archivo, set wide (`font-stretch` 114 to 120%), weight 500. No
 eyebrows, no italics.
 
-**Proof.** Real screenshots only, client by client, name withheld. The dots
-form the chart, then the screenshot takes its place. This replaces the
-"plain over metaphor" preference in `PRODUCT.md` for this page; the rule
-against invented numbers still stands.
+**Proof.** SEO, AEO and GEO only, the flagship. Real Search Console screenshots,
+client by client, name withheld. The dots form the chart, then the screenshot
+takes its place. "Twice the visits" compares the four clients with their own
+start (`TOGETHER` in `lib/home.ts`). A claim against the market needs a published
+source first. This replaces the "plain over metaphor" preference in `PRODUCT.md`
+for this page; the rule against invented numbers still stands.
+
+**Controls.** Anything a visitor can choose is a round button (`.opt`), filled
+when chosen. The labels the dots carry are square, so the two never mix. Links
+that leave the page are underlined with an arrow.
 
 **Not real yet** (yellow in development and on previews, never live): the
-channel mix, the Google Ads and Facebook Ads reports, and what clients A to D
-do. All in `lib/home.ts`.
+channel mix, and what clients A to D do. All in `lib/home.ts`.
 
 **Files.** Words and data `lib/home.ts`, markup `components/home/Home.tsx`,
 dots `components/home/engine.ts`, assets `public/home/`.

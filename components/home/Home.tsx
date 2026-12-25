@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import MobileMenu from "@/components/v2/MobileMenu";
-import { DRAFT, HEX, KINDS, LANES, REPORTS, TABS } from "@/lib/home";
+import { ArrowRight } from "lucide-react";
+import { DRAFT, FLAGSHIP, HEX, KINDS, LANES, REPORTS, TOGETHER } from "@/lib/home";
 import { BRANDS } from "@/lib/logos";
 import { SERVICES, serviceHref } from "@/lib/services";
 import { SITE, WA } from "@/lib/site";
@@ -25,8 +26,6 @@ import "./home.css";
  */
 
 const TAGLINE = "We plan and build how a business is found, chosen and remembered.";
-const IDLE = "#59626F";
-const IDLE_NIGHT = "#9AA6BC";
 
 const BELIEFS = [
   {
@@ -79,39 +78,15 @@ function Bar({ hidden = false }: { hidden?: boolean }) {
   );
 }
 
-/** A choice set in the sentence itself: underlined when it is the one picked. */
-function Pick({
-  on,
-  color,
-  className = "",
-  onClick,
-  children,
-}: {
-  on: boolean;
-  color: string;
-  className?: string;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      className={`pick ${className}`}
-      aria-pressed={on}
-      style={{ color }}
-      onClick={onClick}
-    >
-      {children}
-    </button>
-  );
-}
-
 function Note({ children }: { children: React.ReactNode }) {
   return <span className="hm-note">{children}</span>;
 }
 
+/** Phones held upright. The square cut of the film is only right for these. */
+const UPRIGHT = "(max-width: 760px) and (max-aspect-ratio: 1/1)";
+
 export default function Home() {
-  const [choice, setChoice] = useState<Choice>({ kind: 0, lane: 0, tab: 0, client: 0 });
+  const [choice, setChoice] = useState<Choice>({ kind: 0, lane: 0, client: 0 });
   const [playing, setPlaying] = useState(false);
   const pick = (part: Partial<Choice>) => setChoice((c) => ({ ...c, ...part }));
 
@@ -147,7 +122,7 @@ export default function Home() {
         shot: shot.current!,
         logos: logos.current!,
       },
-      { kind: 0, lane: 0, tab: 0, client: 0 },
+      { kind: 0, lane: 0, client: 0 },
       setPlaying,
     );
     engine.current = e;
@@ -157,6 +132,20 @@ export default function Home() {
     };
   }, []);
 
+  /* A browser picks the film once. When a phone is turned, ask it to pick again,
+     or the square cut would no longer sit under its dots. */
+  useEffect(() => {
+    const upright = window.matchMedia(UPRIGHT);
+    const swap = () => {
+      const v = film.current!;
+      const was = !v.paused;
+      v.load();
+      if (was) engine.current?.play();
+    };
+    upright.addEventListener("change", swap);
+    return () => upright.removeEventListener("change", swap);
+  }, []);
+
   useEffect(() => {
     engine.current?.choose(choice);
   }, [choice]);
@@ -164,7 +153,6 @@ export default function Home() {
   const kind = KINDS[choice.kind];
   const lane = LANES[choice.lane];
   const tone = choice.lane === 4 ? HEX[0] : HEX[choice.lane + 1];
-  const tab = TABS[choice.tab];
   const report = REPORTS[choice.client];
   const letter = "ABCD"[choice.client];
   const { w, h, cut } = report.geo;
@@ -197,7 +185,11 @@ export default function Home() {
                 preload="metadata"
                 aria-label="People walking across a wide city crossing, seen from above. A scan line turns each person into dots, coloured and labelled by how they found the business."
               >
-                <source media="(max-width: 760px)" src="/home/film-small.mp4" type="video/mp4" />
+                {/* An upright phone only ever shows the middle of the film, so it
+                    gets a square cut from the centre, at full height. Elsewhere,
+                    the larger HEVC file where the browser plays it, else H.264. */}
+                <source media={UPRIGHT} src="/home/film-phone.mp4" type="video/mp4" />
+                <source src="/home/film-hevc.mp4" type='video/mp4; codecs="hvc1.1.6.L150.90"' />
                 <source src="/home/film.mp4" type="video/mp4" />
               </video>
               <div className="hm-shade" />
@@ -293,53 +285,88 @@ export default function Home() {
           <div className="stage hm-business">
             <div className="say hm-column">
               <div className="hm-sentence">
-                <h2>I run a</h2>
-                <div role="group" aria-label="Type of business" className="pickrow">
+                <div role="group" aria-labelledby="i-run-a" className="pickrow">
+                  <h2 id="i-run-a">I run a</h2>
                   {KINDS.map((k, i) => (
-                    <Pick
+                    <button
+                      type="button"
                       key={k.name}
-                      className="pick-kind"
-                      on={i === choice.kind}
-                      color={i === choice.kind ? HEX[0] : "#78818F"}
+                      className="opt"
+                      aria-pressed={i === choice.kind}
                       onClick={() => pick({ kind: i })}
                     >
                       {k.name}
-                    </Pick>
+                    </button>
                   ))}
                 </div>
                 <p className="answer" aria-live="polite" style={{ color: tone }}>
                   {lane.line.replace("{who}", kind.who).replace("{ready}", kind.ready)}
                 </p>
               </div>
-              <div className="hm-links" style={{ color: tone }}>
+              <div className="hm-links" data-many={lane.links.length > 1 || undefined} style={{ color: tone }}>
                 {lane.links.map(([name, id]) => (
                   <Link className="go" key={id} href={serviceHref(id)}>
-                    See {name}
+                    <span>
+                      <span className="see">See </span>
+                      {name}
+                    </span>
+                    <ArrowRight aria-hidden="true" />
                   </Link>
                 ))}
               </div>
-              <div data-field className="hm-streams">
+              <p className="hm-ask" id="find-you">
+                Choose how {kind.who} find you
+              </p>
+              {/* The buttons do the work. The streams and the globe answer a
+                  mouse or a finger too, because people reach for them. */}
+              <div
+                data-field
+                className="hm-streams"
+                role="group"
+                aria-labelledby="find-you"
+                onPointerMove={(e) => {
+                  if (e.pointerType === "touch") return;
+                  const over = (e.target as HTMLElement).closest<HTMLElement>("[data-lane]");
+                  const l = over ? Number(over.dataset.lane) : engine.current!.laneAt(e.clientX, e.clientY, e.currentTarget);
+                  engine.current!.aim(l);
+                  e.currentTarget.style.cursor = l < 0 ? "" : "pointer";
+                  e.currentTarget.dataset.near = String(l);
+                }}
+                onPointerLeave={(e) => {
+                  engine.current?.aim(-1);
+                  delete e.currentTarget.dataset.near;
+                }}
+                onClick={(e) => {
+                  if ((e.target as HTMLElement).closest("button")) return;
+                  const l = engine.current!.laneAt(e.clientX, e.clientY, e.currentTarget);
+                  if (l >= 0) pick({ lane: l });
+                }}
+              >
                 {LANES.slice(0, 4).map((l, i) => (
                   <div className="lane" key={l.name} style={{ top: `${i * 25}%` }}>
-                    <Pick
-                      className="pick-lane"
-                      on={i === choice.lane}
-                      color={i === choice.lane ? HEX[i + 1] : IDLE}
+                    <button
+                      type="button"
+                      className="opt opt-lane"
+                      data-lane={i}
+                      aria-pressed={i === choice.lane}
+                      style={{ "--c": HEX[i + 1] } as React.CSSProperties}
                       onClick={() => pick({ lane: i })}
                     >
                       {l.name}
-                    </Pick>
+                    </button>
                   </div>
                 ))}
-                <button
-                  type="button"
-                  className="hm-site"
-                  aria-pressed={choice.lane === 4}
-                  style={{ color: choice.lane === 4 ? HEX[0] : IDLE }}
-                  onClick={() => pick({ lane: 4 })}
-                >
-                  {kind.site}
-                </button>
+                <div className="hm-site">
+                  <button
+                    type="button"
+                    className="opt"
+                    data-lane={4}
+                    aria-pressed={choice.lane === 4}
+                    onClick={() => pick({ lane: 4 })}
+                  >
+                    {kind.site}
+                  </button>
+                </div>
               </div>
               <p className="hm-small">
                 {DRAFT ? (
@@ -366,27 +393,57 @@ export default function Home() {
 
         <section id="proof" data-scene className="dark hm-proof">
           <h2 className="up say">
-            Don’t trust the dots. <br className="hint" />
-            Read the report.
+            SEO, AEO and GEO. <span>Twice the visits.</span>
           </h2>
-          {TABS.length > 1 && (
-            <div className="up say hm-tabs" role="group" aria-label="Choose a service">
-              {TABS.map((t, i) => (
-                <Pick
-                  key={t.name}
-                  on={i === choice.tab}
-                  color={i === choice.tab ? "#FFFFFF" : IDLE_NIGHT}
-                  onClick={() => pick({ tab: i })}
+          <div className="up say hm-flagship">
+            <div>
+              <p className="hm-read">
+                Our flagship service. Together, these four clients have doubled their visits from Google.
+              </p>
+              {DRAFT && (
+                <p className="hm-who">
+                  <Note>“2x the market” needs a published source before it can go here</Note>
+                </p>
+              )}
+            </div>
+            <dl>
+              {FLAGSHIP.map(([name, line]) => (
+                <div key={name}>
+                  <dt>{name}</dt>
+                  <dd>{line}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="up say hm-choose">
+            <div className="hm-clients" role="group" aria-label="Choose a client’s report">
+              {REPORTS.map((r, i) => (
+                <button
+                  type="button"
+                  key={r.img}
+                  className="opt"
+                  aria-pressed={i === choice.client}
+                  onClick={() => pick({ client: i })}
                 >
-                  {t.name}
-                </Pick>
+                  Client {"ABCD"[i]}
+                </button>
               ))}
             </div>
-          )}
+            <p aria-live="polite">
+              From {report.from} to {report.to} visits a day, over {report.span}
+              {report.who && `. ${report.who}`}
+              {DRAFT && !report.who && (
+                <>
+                  {" "}
+                  <Note>Client {letter}: business type to come</Note>
+                </>
+              )}
+            </p>
+          </div>
           {/* The screenshot's own header sits above; its chart is the field the
               dots fill, so the two line up to the pixel. On phones the chart is
               drawn wider than the screen and swipes. */}
-          <div className="report say" data-empty={tab.wait ? "" : undefined}>
+          <div className="report say">
             <div ref={shot} className="hm-shot">
               <div className="hm-white" />
               <div className="hm-crop" style={{ paddingTop: `calc(var(--z) * ${pct(cut / w)})` }}>
@@ -422,50 +479,18 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            {tab.wait && (
-              <div className="hm-wait">
-                <Note>{tab.wait}</Note>
-              </div>
-            )}
           </div>
           <div className="up say hm-reading">
-            <div>
-              <p className="hm-read" aria-live="polite">
-                {!tab.wait &&
-                  `From ${report.from} to ${report.to} visits a day from Google, over ${report.span}.`}
-              </p>
-              {!tab.wait && (
-                <p className="hm-source">
-                  Google Search Console, {report.when}. Original screenshot, client name withheld. Daily
-                  figures are approximate four-week averages.{" "}
-                  <span className="hint">Swipe the chart to see the full period.</span>
-                </p>
-              )}
-            </div>
-            <div>
-              {!tab.wait && (
-                <div className="hm-clients" role="group" aria-label="Choose a client">
-                  {REPORTS.map((r, i) => (
-                    <Pick
-                      key={r.img}
-                      on={i === choice.client}
-                      color={i === choice.client ? "#FFFFFF" : IDLE_NIGHT}
-                      onClick={() => pick({ client: i })}
-                    >
-                      Client {"ABCD"[i]}
-                    </Pick>
-                  ))}
-                </div>
-              )}
-              {!tab.wait && report.who && <p className="hm-who">{report.who}</p>}
-              {DRAFT && (tab.wait || !report.who) && (
-                <p className="hm-who">
-                  <Note>
-                    {tab.wait ? `${tab.name} results needed` : `Client ${letter}: business type to come`}
-                  </Note>
-                </p>
-              )}
-            </div>
+            <p className="hm-source">
+              Don’t trust the dots, read the report: this is the original Google Search Console screenshot,{" "}
+              {report.when}, client name withheld. Daily figures are approximate four-week averages. All four
+              together went from about {TOGETHER.from} visits a day in the first four weeks of their reports to about{" "}
+              {TOGETHER.to} in the last four. <span className="hint">Swipe the chart to see the full period.</span>
+            </p>
+            <Link className="go" href={serviceHref("seo")}>
+              <span>See how we do it</span>
+              <ArrowRight aria-hidden="true" />
+            </Link>
           </div>
         </section>
 

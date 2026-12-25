@@ -18,7 +18,7 @@
  */
 import { DAY, HEX, KINDS, LANES, NIGHT, REPORTS, ROOMS, TAGS } from "@/lib/home";
 
-export type Choice = { kind: number; lane: number; tab: number; client: number };
+export type Choice = { kind: number; lane: number; client: number };
 export type Parts = {
   root: HTMLElement;
   probe: HTMLElement;
@@ -130,6 +130,8 @@ export class Engine {
   private lk = "";
   private ls: Letters | null = null;
   private rl = "";
+  private near = -1;
+  private glow = [1, 0, 0, 0];
   private r0 = 0;
   private R: { g: WebGLRenderingContext; s: WebGLUniformLocation | null } | null | undefined;
 
@@ -186,6 +188,32 @@ export class Engine {
   /** The visitor chose a business, channel, report or client. */
   choose(next: Choice) {
     this.state = next;
+  }
+
+  /** The channel under the pointer brightens before it is chosen. -1 for none. */
+  aim(lane: number) {
+    this.near = lane;
+  }
+  /** Which stream is at this point on the screen: 0 to 3, 4 for the website, -1 for none. */
+  laneAt(x: number, y: number, el: HTMLElement): number {
+    const r = el.getBoundingClientRect(),
+      R = this.road({ x: r.left, y: r.top, w: r.width, h: r.height, el });
+    if (Math.hypot(x - R.nx, y - R.ny) < R.nr + 8) return 4;
+    const reach = r.height * 0.11;
+    let best = -1,
+      far = 1;
+    for (let l = 0; l < 4; l++) {
+      const half = Math.max(reach, Math.abs(R.at(l, 0, 0.5)[1] - R.at(l, 0, -0.5)[1]) / 2 + 6);
+      for (let s = 0; s <= 1; s += 0.02) {
+        const q = R.at(l, s, 0),
+          d = Math.hypot((x - q[0]) / Math.max(half, 24), (y - q[1]) / half);
+        if (d < far) {
+          far = d;
+          best = l;
+        }
+      }
+    }
+    return best;
   }
 
   play() {
@@ -307,7 +335,7 @@ export class Engine {
     const secs = this.secs,
       box = secs.map((e) => e.getBoundingClientRect());
     if (!live) {
-      const key = [st.kind, st.lane, st.tab, st.client, W, !!this.crowd].join();
+      const key = [st.kind, st.lane, st.client, this.near, W, !!this.crowd].join();
       if (key === this.drawn2 && this.drawn && now - this.drawn < 1000) return;
       this.drawn2 = key;
       this.drawn = now;
@@ -362,14 +390,15 @@ export class Engine {
       (1 - this.c01((this.sp - 2.04) / 0.16));
     this.el.logos.style.opacity = String(this.shown);
     // Real report takes over from the dots
-    const key = st.tab + "|" + st.client + "|" + W,
+    const key = st.client + "|" + W,
       sc = root.querySelector(".swipe")!;
     if (key !== this.rk) {
       this.rk = key;
       this.wait = 0;
       sc.scrollLeft = sc.scrollWidth;
     }
-    if (this.sp > 6.8 && this.sp < 7.6) this.wait += dt;
+    // On a phone the chart starts below the fold: the dots wait there to be seen
+    if (this.sp > 6.8 && this.sp < 7.6 && sc.getBoundingClientRect().top < H * 0.72) this.wait += dt;
     this.seen = this.ease((this.wait - 1.5) / 0.8);
     this.el.shot.style.opacity = String(this.seen);
 
@@ -400,7 +429,7 @@ export class Engine {
       }
     }
     // Changing a choice re-routes the crowd instead of redrawing it
-    const pick = [st.kind, st.lane, st.tab, st.client].join();
+    const pick = [st.kind, st.lane, st.client].join();
     if (this.pick !== undefined && pick !== this.pick) {
       this.S.set(this.prev);
       this.st = 0;
@@ -504,7 +533,9 @@ export class Engine {
   }
   private push(o: Dots, N: number) {
     if (this.mx < 0) return;
-    const R = 120;
+    // Gentler over the streams: there the pointer is choosing one, not playing
+    const by = 34 * (1 - 0.88 * this.c01(1 - Math.abs((this.sp || 0) - 3) * 2.5)),
+      R = 120;
     for (let i = 0; i < N; i++) {
       const k = i * 7,
         dx = o[k] - this.mx,
@@ -513,8 +544,8 @@ export class Engine {
       if (d < R * R && d > 1) {
         const l = Math.sqrt(d),
           f = 1 - l / R;
-        o[k] += (dx / l) * f * f * 34;
-        o[k + 1] += (dy / l) * f * f * 34;
+        o[k] += (dx / l) * f * f * by;
+        o[k + 1] += (dy / l) * f * f * by;
       }
     }
   }
@@ -824,9 +855,11 @@ export class Engine {
       nr = small ? 34 : Math.min(120, f.h * 0.24),
       nx = f.x + f.w - nr - (small ? 0 : 30),
       ny = f.y + f.h * 0.5,
-      sx = f.x + (small ? 0 : Math.min(210, f.w * 0.16));
+      // clear of the buttons: .lane in home.css, plus a gap
+      sx = f.x + (small ? 0 : Math.max(168, Math.min(212, f.w * 0.155)) + 18);
     return {
       mix,
+      sx,
       nr,
       nx,
       ny,
@@ -852,7 +885,12 @@ export class Engine {
       },
       ry = t * 0.25 + this.px,
       cr = Math.cos(ry),
-      sr = Math.sin(ry);
+      sr = Math.sin(ry),
+      glow = this.glow;
+    for (let l = 0; l < 4; l++) {
+      const to = sel === 4 || sel === l ? 1 : this.near === l || this.near === 4 ? 0.55 : 0;
+      glow[l] = this.live ? glow[l] + (to - glow[l]) * 0.16 : to;
+    }
     for (let i = 0; i < N; i++) {
       if (i < core) {
         // the website: a globe made of everyone who arrived, in the colours they arrived in
@@ -871,7 +909,7 @@ export class Engine {
           R.ny + y * R.nr,
           (small ? 1 : 1.75) * (1 + 0.35 * z1),
           l + 1,
-          sel === 4 || sel === l ? 0.35 + 0.6 * this.c01(z1 + 0.5) : 0.1 + 0.2 * this.c01(z1 + 0.5),
+          0.12 + 0.23 * glow[l] + (0.22 + 0.38 * glow[l]) * this.c01(z1 + 0.5),
         );
         continue;
       }
@@ -880,8 +918,7 @@ export class Engine {
         a = this.v[i] * 6.2832 + s * 5 + t * 0.35 + l,
         rad = 0.5 * Math.sqrt(0.25 + 0.75 * this.w[i]),
         z = Math.cos(a),
-        q = R.at(l, s, Math.sin(a) * rad),
-        on = sel === l || sel === 4;
+        q = R.at(l, s, Math.sin(a) * rad);
       this.put(
         o,
         i,
@@ -889,7 +926,7 @@ export class Engine {
         q[1],
         (small ? 0.95 : 1.45) * (1 + 0.4 * z) * Math.min(1, s * 12, (1 - s) * 14),
         l + 1,
-        on ? 0.5 + 0.45 * z * 0.9 : 0.13 + 0.07 * z,
+        0.2 + 0.3 * glow[l] + (0.1 + 0.3 * glow[l]) * z,
       );
     }
   }
@@ -1011,56 +1048,40 @@ export class Engine {
       small = this.small;
     let c: number[][],
       n = 0;
-    if (this.state.tab) {
-      const gap = small ? 18 : 30,
-        cols = Math.floor(sc.width / gap),
-        rows = Math.floor(f.h / gap);
-      for (; n < cols * rows; n++)
-        this.put(
-          o,
-          n,
-          left + ((n % cols) + 0.5) * gap,
-          f.y + (Math.floor(n / cols) + 0.5) * gap,
-          1.5,
-          this.state.tab + 1,
-          0.55,
-        );
-    } else {
-      const k = REPORTS[this.state.client],
-        { w, base: y0, roof: y1, left: x0, right: xe, cut } = k.geo,
-        top = k.top,
-        z = f.w / w,
-        X0 = x0 * z,
-        PW = (xe - x0) * z,
-        Y0 = f.y + (y0 - cut) * z,
-        PH = (y0 - y1) * z,
-        key = [this.state.client, Math.round(f.w), N].join();
-      if (this.pk === key) c = this.pc;
-      else {
-        let g = small ? 4 : 5;
-        do {
-          g += 0.5;
-          c = [];
-          for (let x = g / 2; x < PW; x += g) {
-            const X = X0 + x;
-            if (X < f.w - sc.width || X > f.w) continue;
-            const q = (x / PW) * k.weeks.length - 0.5,
-              a = Math.max(0, Math.min(k.weeks.length - 1, Math.floor(q))),
-              b = Math.min(k.weeks.length - 1, a + 1),
-              m = Math.max(0, q - a),
-              v = ((k.weeks[a] * (1 - m) + k.weeks[b] * m) / 7 / top) * PH;
-            for (let y = g / 2; y < Math.max(v, g); y += g) c.push([X, y]);
-          }
-        } while (c.length > N);
-        this.gap = g;
-        this.pk = key;
-        this.pc = c;
-      }
-      const r = this.gap * 0.36 * (1 - this.seen);
-      for (; n < c.length; n++) {
-        const x = f.x + c[n][0];
-        this.put(o, n, x, Y0 - c[n][1], x < left || x > right ? 0 : r, 1, 1);
-      }
+    const k = REPORTS[this.state.client],
+      { w, base: y0, roof: y1, left: x0, right: xe, cut } = k.geo,
+      top = k.top,
+      z = f.w / w,
+      X0 = x0 * z,
+      PW = (xe - x0) * z,
+      Y0 = f.y + (y0 - cut) * z,
+      PH = (y0 - y1) * z,
+      key = [this.state.client, Math.round(f.w), N].join();
+    if (this.pk === key) c = this.pc;
+    else {
+      let g = small ? 4 : 5;
+      do {
+        g += 0.5;
+        c = [];
+        for (let x = g / 2; x < PW; x += g) {
+          const X = X0 + x;
+          if (X < f.w - sc.width || X > f.w) continue;
+          const q = (x / PW) * k.weeks.length - 0.5,
+            a = Math.max(0, Math.min(k.weeks.length - 1, Math.floor(q))),
+            b = Math.min(k.weeks.length - 1, a + 1),
+            m = Math.max(0, q - a),
+            v = ((k.weeks[a] * (1 - m) + k.weeks[b] * m) / 7 / top) * PH;
+          for (let y = g / 2; y < Math.max(v, g); y += g) c.push([X, y]);
+        }
+      } while (c.length > N);
+      this.gap = g;
+      this.pk = key;
+      this.pc = c;
+    }
+    const r = this.gap * 0.36 * (1 - this.seen);
+    for (; n < c.length; n++) {
+      const x = f.x + c[n][0];
+      this.put(o, n, x, Y0 - c[n][1], x < left || x > right ? 0 : r, 1, 1);
     }
     for (; n < N; n++)
       this.put(o, n, left + this.u[n] * sc.width, f.y + f.h * (0.4 + this.v[n] * 0.5), 0, 1, 0);
@@ -1252,7 +1273,6 @@ export class Engine {
     const s = this.live ? ((t - this.r0) / 8.5) % 1.18 : 0.3,
       k = s < 0.45 ? 0 : s < 0.9 ? 1 : 2,
       q = R.at(lane === 4 ? 0 : lane, Math.min(s, 1), 0),
-      text = k === 2 ? K.end : L.steps[k].replace("{ask}", K.ask),
       a = this.c01(Math.min(s * 12, (1.18 - s) * 12, Math.abs(s - 0.45) * 40, Math.abs(s - 0.9) * 40)),
       col = lane === 4 ? 0 : lane + 1;
     if (k < 2) {
@@ -1267,9 +1287,12 @@ export class Engine {
       g.fill();
     }
     g.font = "600 " + fs + "px " + this.font;
+    let text = k === 2 ? K.end : L.steps[k].replace("{ask}", K.ask);
+    // Where the full label would run into its own button, the search says enough
+    if (this.small && k === 0 && lane < 2 && g.measureText(text).width + 18 > f.w - 118) text = K.ask;
     const half = g.measureText(text).width / 2 + 9,
       x = Math.max(
-        f.x + half + (this.small && k === 0 ? 104 : 0),
+        this.small ? f.x + half + (k === 0 ? 122 : 0) : R.sx + half,
         Math.min(f.x + f.w - half, k === 2 ? R.nx : q[0]),
       ),
       y = k === 2 ? R.ny - R.nr - 10 : q[1] - 16;

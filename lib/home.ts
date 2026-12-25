@@ -6,12 +6,10 @@
  * website, built into a building, plotted as a real report, and gathered into
  * the name. components/home/engine.ts draws it; this file feeds it.
  *
- * NOTHING HERE MAY BE INVENTED. Two things are not real yet, and both are
- * marked on the page while DRAFT is on:
- *   1. KINDS[].mix, the share of customers per channel, is an example. The
- *      public page says so in plain words until real data replaces it.
- *   2. The Google Ads and Facebook Ads reports have not been supplied. Their
- *      tabs exist only in DRAFT; the public page leaves them out entirely.
+ * NOTHING HERE MAY BE INVENTED. One thing is not real yet, and it is marked on
+ * the page while DRAFT is on: KINDS[].mix, the share of customers per channel,
+ * is an example. The public page says so in plain words until real data
+ * replaces it.
  */
 
 /** Notes to ourselves show in development and on Vercel previews, never live. */
@@ -115,7 +113,7 @@ export const LANES: Lane[] = [
     links: [["Facebook Ads", "meta"]],
   },
   {
-    name: "Coming back",
+    name: "WhatsApp",
     line: "WhatsApp reminders bring {who} back.",
     steps: ["Gets a reminder", "Opens your website"],
     links: [
@@ -215,16 +213,23 @@ export const REPORTS: Report[] = [
   },
 ];
 
-/** Add a real report for the last two and drop `wait`; the tab then ships. */
-export const TABS: { name: string; wait?: string }[] = [
-  { name: "Google SEO" },
-  ...(DRAFT
-    ? [
-        { name: "Google Ads", wait: "Google Ads report to come" },
-        { name: "Facebook Ads", wait: "Facebook Ads report to come" },
-      ]
-    : []),
+/** The flagship, in three plain lines. */
+export const FLAGSHIP: [string, string][] = [
+  ["SEO", "Found on Google."],
+  ["AEO", "Quoted in Google’s AI answers."],
+  ["GEO", "Named by ChatGPT and Gemini."],
 ];
+
+/**
+ * All reports together, in visits a day: the first four weeks of each against
+ * its last four. "Twice the visits" on the page stands on these two numbers
+ * (173 to 381, 2.2 times), so check the headline when a report changes. It
+ * compares clients with their own start. It is not a comparison with a market;
+ * that would need a published benchmark to point to.
+ */
+const perDay = (cut: (w: number[]) => number[]) =>
+  Math.round(REPORTS.reduce((sum, r) => sum + cut(r.weeks).reduce((a, b) => a + b, 0) / 28, 0) / 5) * 5;
+export const TOGETHER = { from: perDay((w) => w.slice(0, 4)), to: perDay((w) => w.slice(-4)) };
 
 /** Labels carried by the people tracked in the film, with their colour. */
 export const TAGS: [string, number][] = [
