@@ -1,0 +1,546 @@
+<!doctype html>
+<!--
+  Teleprompter: an internal tool, saved to an iPhone home screen.
+
+  Standalone on purpose, like public/proposals: no app layout, no plain.css.
+  Everything stays on the phone. Scripts are in localStorage, the last unsaved
+  take is in IndexedDB, and nothing is uploaded.
+
+  Kept out of search by the meta tag below and the X-Robots-Tag header in
+  route.ts. It is NOT in robots.txt: a crawler blocked there would never
+  get to read the noindex.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Teleprompter · Blueprint</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prompter">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/teleprompter/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/teleprompter/icon-180.png">
+<link rel="icon" href="/teleprompter/icon-180.png">
+<style>
+  :root {
+    color-scheme: dark;
+    --brand: #1e4fe0; --lift: #6d9dff; --rec: #ff3b30;
+    --soft: rgba(255,255,255,.72); --line: rgba(255,255,255,.2);
+    --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
+    --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
+    --size: 32px; --area: 36%;
+  }
+  * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; overflow: hidden; background: #000; color: #fff;
+    font-family: -apple-system, system-ui, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; }
+  button, select, textarea, input { font: inherit; color: inherit; }
+  button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+  button:disabled { opacity: .3; }
+  :focus-visible { outline: 2px solid var(--lift); outline-offset: 2px; }
+  .screen { position: fixed; inset: 0; }
+  .btn { min-height: 50px; padding: 0 20px; border-radius: 12px; font-weight: 600; font-size: 17px;
+    border: 1px solid var(--line); }
+  .btn.main { background: var(--brand); border-color: var(--brand); }
+
+  /* Script */
+  #edit { display: flex; flex-direction: column; gap: 12px;
+    padding: calc(var(--st) + 14px) calc(var(--sr) + 16px) calc(var(--sb) + 14px) calc(var(--sl) + 16px); }
+  .bar { display: flex; gap: 8px; }
+  .bar select { flex: 1; min-width: 0; height: 46px; padding: 0 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: #15171b; font-weight: 600; text-overflow: ellipsis; }
+  .bar .btn { min-height: 46px; padding: 0 14px; font-size: 16px; border-radius: 10px; }
+  #text { flex: 1; min-height: 0; width: 100%; resize: none; padding: 16px; border-radius: 12px;
+    border: 1px solid var(--line); background: #0e1013; font-size: 19px; line-height: 1.5; }
+  #text::placeholder { color: rgba(255,255,255,.55); }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  #count { color: var(--soft); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .tip { padding: 12px 14px; border-radius: 10px; background: #0a1b45; font-size: 15px; line-height: 1.4; }
+  button.tip { width: 100%; text-align: left; font-weight: 600; }
+
+  /* Camera. The preview is never cropped: what is on screen is the whole
+     recorded frame, pushed against the lens side so the controls get the rest. */
+  #cam { user-select: none; -webkit-user-select: none; }
+  #view { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center top; }
+  #view.mirror { transform: scaleX(-1); }
+  #prompt { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--st) + var(--area)); overflow: hidden;
+    touch-action: none; cursor: grab;
+    background: linear-gradient(rgba(0,0,0,.68) 75%, transparent); --line-at: calc(var(--st) + 14px); }
+  #clip { position: absolute; inset: 0;
+    -webkit-mask-image: linear-gradient(transparent, #000 var(--line-at), #000 72%, transparent);
+    mask-image: linear-gradient(transparent, #000 var(--line-at), #000 72%, transparent); }
+  #words { position: absolute; top: var(--line-at); left: 28px; right: 20px; will-change: transform;
+    font-size: var(--size); line-height: 1.32; font-weight: 650; white-space: pre-wrap; overflow-wrap: anywhere;
+    text-shadow: 0 1px 4px #000; }
+  #mark { position: absolute; left: 8px; top: calc(var(--line-at) + var(--size) * .66 - 8px);
+    border: 8px solid transparent; border-left: 12px solid var(--lift); border-right: 0; }
+  #big { position: absolute; inset: 0; display: grid; place-items: center; font-size: 150px; font-weight: 700;
+    text-shadow: 0 2px 24px #000; pointer-events: none; }
+  #camerr { position: absolute; left: 24px; right: 24px; top: 46%; text-align: center; font-size: 17px; line-height: 1.5; }
+  #camerr .btn { margin-top: 16px; }
+  #dock { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 14px calc(var(--sb) + 8px);
+    display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  #time { padding: 4px 11px; border-radius: 7px; background: rgba(0,0,0,.6); font-weight: 600; font-variant-numeric: tabular-nums; }
+  #time.on { background: var(--rec); color: #000; }
+  .row { width: 100%; max-width: 460px; display: flex; align-items: center; justify-content: space-between; }
+  .ico { width: 56px; height: 56px; border-radius: 14px; font-size: 12px; font-weight: 600; display: flex;
+    flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-shadow: 0 1px 3px #000; }
+  .ico svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+    stroke-linejoin: round; filter: drop-shadow(0 1px 2px #000); }
+  .ico[aria-expanded="true"] { background: rgba(255,255,255,.2); }
+  #rec { width: 74px; height: 74px; border-radius: 50%; border: 4px solid #fff; padding: 5px; flex: none; }
+  #rec i { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--rec);
+    transition: transform .18s, border-radius .18s; }
+  #rec.on i { transform: scale(.5); border-radius: 22%; }
+  #panel { width: 100%; max-width: 460px; padding: 14px 16px; border-radius: 16px; background: rgba(14,16,19,.92); display: grid; gap: 10px; }
+  #panel label { display: grid; grid-template-columns: 1fr auto; font-size: 15px; font-weight: 600; }
+  #panel output { color: var(--soft); font-variant-numeric: tabular-nums; }
+  #panel input { grid-column: 1 / -1; width: 100%; height: 34px; accent-color: var(--lift); }
+
+  /* Sideways: the lens is at one short edge, so the words sit against that edge
+     and the controls take the other. JS sets .lens-right when it is on the right. */
+  @media (orientation: landscape) and (max-height: 600px) {
+    #view { object-position: left center; }
+    #prompt { right: auto; width: calc(var(--sl) + 46%); height: 100%; --line-at: 34%;
+      background: linear-gradient(90deg, rgba(0,0,0,.68) 80%, transparent); }
+    #words { left: calc(var(--sl) + 20px); }
+    #mark { left: calc(var(--sl) + 3px); }
+    #area-row { display: none; }
+    #dock { left: auto; top: 0; width: 130px; padding: 10px calc(var(--sr) + 8px) 10px 0; justify-content: center; align-items: flex-end; }
+    .row { flex-direction: column; width: 80px; gap: 2px; }
+    #rec { width: 62px; height: 62px; }
+    .ico { height: 50px; }
+    #panel { position: absolute; right: 100%; bottom: 14px; width: 290px; }
+    .lens-right #view { object-position: right center; }
+    .lens-right #view.mirror { object-position: left center; }
+    #view.mirror { object-position: right center; }
+    .lens-right #prompt { left: auto; right: 0; width: calc(var(--sr) + 46%); background: linear-gradient(270deg, rgba(0,0,0,.68) 80%, transparent); }
+    .lens-right #words { left: 24px; right: calc(var(--sr) + 14px); }
+    .lens-right #mark { left: 4px; }
+    .lens-right #dock { right: auto; left: 0; padding: 10px 0 10px calc(var(--sl) + 8px); align-items: flex-start; }
+    .lens-right #panel { right: auto; left: 100%; }
+  }
+
+  /* Review */
+  #review { display: flex; flex-direction: column; gap: 14px;
+    padding: calc(var(--st) + 10px) calc(var(--sr) + 16px) calc(var(--sb) + 14px) calc(var(--sl) + 16px); }
+  #play { flex: 1; min-height: 0; width: 100%; background: #000; object-fit: contain; }
+  #status { text-align: center; color: var(--soft); font-size: 15px; line-height: 1.4; }
+  .pair { display: flex; gap: 10px; }
+  .pair .btn { flex: 1; }
+</style>
+</head>
+<body>
+
+<main id="edit" class="screen">
+  <p id="install" class="tip" hidden>Tap Share, then Add to Home Screen. Open it from there before you paste a script, because Safari and the home screen app keep separate scripts.</p>
+  <button id="recover" class="tip" hidden>You have an unsaved take. Tap to open it.</button>
+  <div class="bar">
+    <select id="pick" aria-label="Choose a script"></select>
+    <button id="new" class="btn">New</button>
+    <button id="del" class="btn">Delete</button>
+  </div>
+  <textarea id="text" aria-label="Script" placeholder="Paste or type your script here"></textarea>
+  <div class="foot">
+    <span id="count"></span>
+    <button id="open" class="btn main">Open camera</button>
+  </div>
+</main>
+
+<section id="cam" class="screen" aria-label="Camera" hidden>
+  <video id="view" autoplay playsinline muted></video>
+  <div id="prompt"><div id="clip"><div id="words"></div></div><div id="mark"></div></div>
+  <div id="big" aria-live="assertive" hidden></div>
+  <div id="camerr" role="alert" hidden><p></p><button class="btn main">Try again</button></div>
+  <div id="dock">
+    <div id="panel" hidden>
+      <label>Speed <output id="o-wpm"></output><input id="wpm" type="range" min="60" max="260" step="5"></label>
+      <label>Text size <output id="o-size"></output><input id="size" type="range" min="20" max="64" step="2"></label>
+      <label id="area-row">Text height <output id="o-area"></output><input id="area" type="range" min="20" max="70" step="2"></label>
+    </div>
+    <div id="time" role="timer">0:00</div>
+    <div class="row">
+      <button id="back" class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Script</button>
+      <button id="adjust" class="ico" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg>Adjust</button>
+      <button id="rec" aria-label="Start recording"><i></i></button>
+      <button id="scroll" class="ico"><svg viewBox="0 0 24 24"><path id="scroll-i"/></svg><span id="scroll-t"></span></button>
+      <button id="flip" class="ico"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4.5l2-2.5M20 20v-5h-5"/></svg>Flip</button>
+    </div>
+  </div>
+</section>
+
+<section id="review" class="screen" aria-label="Review take" hidden>
+  <video id="play" controls playsinline></video>
+  <p id="status" role="status"></p>
+  <div class="pair">
+    <button id="again" class="btn">Retake</button>
+    <button id="save" class="btn main">Save video</button>
+  </div>
+  <button id="done" class="btn">Back to script</button>
+</section>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem("tp:" + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("tp:" + k, JSON.stringify(v)); } catch {} },
+};
+const show = (id) => { for (const s of ["edit", "cam", "review"]) $(s).hidden = s !== id; };
+const clock = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+
+/* ---------- Scripts ---------- */
+let scripts = store.get("scripts", []);
+if (!Array.isArray(scripts) || !scripts.length) scripts = [""];
+let cur = Math.min(store.get("cur", 0), scripts.length - 1);
+const set = Object.assign({ wpm: 140, size: 32, area: 36, facing: "user" }, store.get("set", {}));
+
+/* Spoken length. Chinese has no spaces, so each character counts as 0.6 of a
+   word: 140 words a minute comes out near 230 characters a minute. */
+function wordCount(t) {
+  const cjk = /[\u3400-\u9fff\uf900-\ufaff]/g;
+  const han = (t.match(cjk) || []).length;
+  const rest = (t.replace(cjk, " ").match(/[\p{L}\p{N}][^\s]*/gu) || []).length;
+  return Math.round(han * 0.6 + rest);
+}
+function drawPick() {
+  $("pick").replaceChildren(...scripts.map((t, i) =>
+    new Option(t.trim().split("\n")[0].slice(0, 50) || "Untitled script", i, false, i === cur)));
+}
+function drawCount() {
+  const n = wordCount(scripts[cur]);
+  $("count").textContent = n ? `${n} words, about ${clock(n / set.wpm * 60)}` : "";
+}
+function saveScripts() { store.set("scripts", scripts); store.set("cur", cur); drawPick(); drawCount(); }
+function choose(i) { cur = i; $("text").value = scripts[cur]; $("text").scrollTop = 0; pos = 0; saveScripts(); }
+$("text").oninput = () => { scripts[cur] = $("text").value; pos = 0; saveScripts(); };
+$("pick").onchange = (e) => choose(+e.target.value);
+$("new").onclick = () => {
+  const empty = scripts.findIndex((t) => !t.trim());
+  if (empty < 0) scripts.unshift("");
+  choose(Math.max(empty, 0));
+  $("text").focus();
+};
+$("del").onclick = () => {
+  if (scripts[cur].trim() && !confirm("Delete this script?")) return;
+  scripts.splice(cur, 1);
+  if (!scripts.length) scripts = [""];
+  choose(Math.min(cur, scripts.length - 1));
+};
+
+/* ---------- Scrolling words ---------- */
+let pos = 0, rolling = false, last = 0, drag = null;
+function pace() {
+  const secs = Math.max(wordCount(scripts[cur]), 1) / set.wpm * 60;
+  return $("words").offsetHeight / secs;
+}
+const lineH = () => set.size * 1.32;
+const maxPos = () => Math.max(0, $("words").offsetHeight - lineH());
+function place() { $("words").style.transform = `translate3d(0,${-pos}px,0)`; }
+function frame(now) {
+  if (!rolling) return;
+  if (!drag) {
+    pos = Math.min(maxPos(), pos + pace() * Math.min(now - last, 100) / 1000);
+    place();
+    if (pos >= maxPos()) return roll(false);
+  }
+  last = now;
+  requestAnimationFrame(frame);
+}
+function roll(on) {
+  if (on && pos >= maxPos()) pos = 0;
+  const start = on && !rolling;
+  rolling = on;
+  $("scroll-i").setAttribute("d", on ? "M8 5v14M16 5v14" : "M7 4l13 8-13 8z");
+  $("scroll-t").textContent = on ? "Pause" : "Scroll";
+  place();
+  if (start) { last = performance.now(); requestAnimationFrame(frame); }
+}
+$("scroll").onclick = () => roll(!rolling);
+$("prompt").onpointerdown = (e) => {
+  if (drag) return;
+  drag = { id: e.pointerId, y: e.clientY, pos, moved: false };
+  $("prompt").setPointerCapture(e.pointerId);
+};
+$("prompt").onpointermove = (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dy = e.clientY - drag.y;
+  if (Math.abs(dy) > 6) drag.moved = true;
+  if (drag.moved) { pos = Math.max(0, Math.min(maxPos(), drag.pos - dy)); place(); }
+};
+$("prompt").onpointerup = (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const tap = !drag.moved;
+  drag = null;
+  if (tap && !counting) roll(!rolling);
+};
+$("prompt").onpointercancel = () => { drag = null; };
+
+/* A change of text size or rotation re-wraps the script; keep the same place in it. */
+function rewrap(change) {
+  const at = maxPos() ? pos / maxPos() : 0;
+  change();
+  pos = at * maxPos();
+  place();
+}
+function applySet() {
+  document.documentElement.style.setProperty("--size", set.size + "px");
+  document.documentElement.style.setProperty("--area", set.area + "%");
+  $("o-wpm").textContent = set.wpm + " words/min";
+  $("o-size").textContent = set.size;
+  $("o-area").textContent = set.area + "%";
+}
+for (const k of ["wpm", "size", "area"]) {
+  $(k).value = set[k];
+  $(k).oninput = () => { set[k] = +$(k).value; store.set("set", set); rewrap(applySet); drawCount(); };
+}
+$("adjust").onclick = () => {
+  $("panel").hidden = !$("panel").hidden;
+  $("adjust").setAttribute("aria-expanded", String(!$("panel").hidden));
+};
+
+let wrapWidth = 0;
+new ResizeObserver(() => {
+  const w = $("words").offsetWidth;
+  if (!w || w === wrapWidth) return;
+  /* Height has already changed, so work from the fraction saved below. */
+  if (wrapWidth) { pos = fraction * maxPos(); place(); }
+  wrapWidth = w;
+}).observe($("words"));
+let fraction = 0;
+setInterval(() => { if (maxPos()) fraction = pos / maxPos(); }, 250);
+
+function lensSide() {
+  const angle = window.orientation ?? screen.orientation?.angle ?? 0;
+  document.body.classList.toggle("lens-right", angle === -90 || angle === 270);
+}
+addEventListener("orientationchange", lensSide);
+screen.orientation?.addEventListener?.("change", lensSide);
+
+/* ---------- Camera ---------- */
+let stream = null, camTicket = 0;
+function stopCamera() {
+  camTicket++;
+  stream?.getTracks().forEach((t) => t.stop());
+  stream = null;
+  $("view").srcObject = null;
+}
+async function startCamera() {
+  stopCamera();
+  const mine = camTicket;
+  $("camerr").hidden = true;
+  $("rec").disabled = $("flip").disabled = true;
+  try {
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw { name: "Unsupported" };
+    const got = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: set.facing, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
+      /* Echo cancelling puts iPhone into phone-call audio, which sounds thin. */
+      audio: { echoCancellation: false },
+    });
+    if (mine !== camTicket) return got.getTracks().forEach((t) => t.stop());
+    stream = got;
+    /* A phone call or another app can take the camera away mid-take. */
+    got.getTracks().forEach((t) => t.addEventListener("ended", () => {
+      if (stream !== got) return;
+      if (recorder) finish(); else camError("The camera stopped.");
+    }));
+    $("view").classList.toggle("mirror", set.facing === "user");
+    $("view").srcObject = got;
+    $("view").play().catch(() => {});
+    $("rec").disabled = false;
+  } catch (e) {
+    if (mine !== camTicket) return;
+    camError(e.name === "NotAllowedError"
+      ? "Camera or microphone access is off. Tap Try again and choose Allow. If iPhone does not ask, turn both on in Settings, Apps, Safari."
+      : e.name === "Unsupported"
+      ? "This browser cannot record video. Update iOS, then open this page again."
+      : "The camera could not start. Close any other app that is using it, then try again.");
+  }
+  $("flip").disabled = false;
+}
+function camError(msg) {
+  stopCount();
+  $("camerr").firstElementChild.textContent = msg;
+  $("camerr").hidden = false;
+  $("rec").disabled = true;
+}
+$("camerr").querySelector("button").onclick = startCamera;
+$("flip").onclick = () => {
+  set.facing = set.facing === "user" ? "environment" : "user";
+  store.set("set", set);
+  startCamera();
+};
+
+function openCamera() {
+  $("words").textContent = scripts[cur].trim() || "No script yet. You can still record.";
+  $("time").textContent = "0:00";
+  $("text").blur();
+  lensSide();
+  show("cam");
+  roll(false);
+  keepAwake();
+  return startCamera();
+}
+$("open").onclick = openCamera;
+$("back").onclick = () => { stopCount(); roll(false); stopCamera(); letSleep(); show("edit"); };
+
+let lock = null;
+async function keepAwake() { try { lock = await navigator.wakeLock.request("screen"); } catch {} }
+function letSleep() { lock?.release().catch(() => {}); lock = null; }
+
+/* ---------- Recording ---------- */
+let recorder = null, counting = 0, tick = 0;
+function busy(on) {
+  $("back").disabled = $("flip").disabled = on;
+  $("rec").classList.toggle("on", on);
+  $("rec").setAttribute("aria-label", on ? "Stop recording" : "Start recording");
+}
+function stopCount() {
+  if (!counting) return;
+  clearInterval(counting);
+  counting = 0;
+  $("big").hidden = true;
+  busy(false);
+}
+$("rec").onclick = () => {
+  if (recorder) return finish();
+  if (counting) return stopCount();
+  roll(false);
+  pos = 0; place();
+  $("panel").hidden = true;
+  $("adjust").setAttribute("aria-expanded", "false");
+  let n = 3;
+  $("big").textContent = n;
+  $("big").hidden = false;
+  busy(true);
+  counting = setInterval(() => {
+    if (--n) return void ($("big").textContent = n);
+    stopCount();
+    record();
+  }, 1000);
+};
+function record() {
+  const type = ["video/mp4", "video/webm"].find((t) => MediaRecorder.isTypeSupported(t));
+  const parts = [];
+  let r;
+  try {
+    r = new MediaRecorder(stream, { ...(type && { mimeType: type }), videoBitsPerSecond: 12e6, audioBitsPerSecond: 192e3 });
+    r.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+    r.onerror = finish;
+    r.onstop = () => {
+      if (recorder === r) finish();
+      const mime = (r.mimeType || type || "video/mp4").split(";")[0];
+      if (!parts.length) { show("cam"); return camError("Nothing was recorded. Try again."); }
+      openTake(new Blob(parts, { type: mime }), true);
+    };
+    r.start(1000);
+  } catch {
+    return camError("Recording could not start. Try again.");
+  }
+  recorder = r;
+  busy(true);
+  const t0 = performance.now();
+  $("time").classList.add("on");
+  tick = setInterval(() => { $("time").textContent = clock((performance.now() - t0) / 1000); }, 250);
+  if (scripts[cur].trim()) roll(true);
+}
+function finish() {
+  const r = recorder;
+  if (!r) return;
+  recorder = null;
+  clearInterval(tick);
+  $("time").classList.remove("on");
+  busy(false);
+  $("rec").disabled = true;
+  roll(false);
+  if (r.state !== "inactive") r.stop();
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { stopCount(); finish(); roll(false); return; }
+  if ($("cam").hidden) return;
+  keepAwake();
+  if (stream && stream.getTracks().every((t) => t.readyState === "live")) $("view").play().catch(() => {});
+  else if ($("camerr").hidden) startCamera();
+});
+
+/* ---------- The unsaved take, kept in case iOS closes the app ---------- */
+function db(mode, fn) {
+  return new Promise((ok, no) => {
+    const o = indexedDB.open("teleprompter", 1);
+    o.onupgradeneeded = () => o.result.createObjectStore("take");
+    o.onerror = () => no(o.error);
+    o.onsuccess = () => {
+      const tx = o.result.transaction("take", mode);
+      const q = fn(tx.objectStore("take"));
+      tx.oncomplete = () => { o.result.close(); ok(q.result); };
+      tx.onerror = tx.onabort = () => { o.result.close(); no(tx.error); };
+    };
+  });
+}
+const forget = () => db("readwrite", (s) => s.delete("last")).catch(() => {});
+
+/* ---------- Review ---------- */
+let take = null, takeUrl = "", saved = false;
+function openTake(blob, fresh) {
+  stopCamera();
+  letSleep();
+  const d = new Date(), p = (n) => String(n).padStart(2, "0");
+  const name = `take-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  take = new File([blob], name + (blob.type.includes("webm") ? ".webm" : ".mp4"), { type: blob.type });
+  saved = false;
+  URL.revokeObjectURL(takeUrl);
+  takeUrl = URL.createObjectURL(take);
+  $("play").src = takeUrl;
+  $("status").textContent = `Not saved yet (${Math.max(1, Math.round(blob.size / 1e6))} MB). Tap Save video, then choose Save Video to put it in Photos.`;
+  $("recover").hidden = true;
+  show("review");
+  if (fresh) db("readwrite", (s) => s.put(blob, "last")).catch(() => {});
+}
+function closeTake() {
+  if (!saved && !confirm("This take is not saved. Delete it?")) return false;
+  $("play").pause();
+  $("play").removeAttribute("src");
+  $("play").load();
+  URL.revokeObjectURL(takeUrl);
+  take = null;
+  forget();
+  return true;
+}
+$("save").onclick = async () => {
+  const mine = take;
+  if (navigator.canShare?.({ files: [take] })) {
+    try { await navigator.share({ files: [take] }); }
+    catch (e) {
+      if (e.name !== "AbortError") $("status").textContent = "The share sheet did not open. Tap Save video again.";
+      return;
+    }
+  } else {
+    const a = document.createElement("a");
+    a.href = takeUrl;
+    a.download = take.name;
+    a.click();
+  }
+  if (take !== mine) return;
+  saved = true;
+  $("status").textContent = "Sent. Check that it is in Photos before you move on.";
+};
+$("again").onclick = () => { if (closeTake()) { pos = 0; openCamera(); } };
+$("done").onclick = () => { if (closeTake()) { pos = 0; show("edit"); } };
+$("recover").onclick = async () => {
+  const b = await db("readonly", (s) => s.get("last")).catch(() => null);
+  if (b) openTake(b, false); else $("recover").hidden = true;
+};
+
+/* ---------- Start ---------- */
+applySet();
+choose(cur);
+roll(false);
+db("readonly", (s) => s.count("last")).then((n) => { if (n && $("review").hidden) $("recover").hidden = false; }).catch(() => {});
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+$("install").hidden = !ios || navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+</script>
+</body>
+</html>
