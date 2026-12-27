@@ -11,6 +11,7 @@
     "site:skyline": "node scripts/switch-site.mjs skyline"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@paper-design/shaders-react": "^0.0.78",
     "clsx": "^2.1.1",
     "framer-motion": "^12.43.0",

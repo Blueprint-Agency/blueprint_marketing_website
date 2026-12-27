@@ -165,12 +165,20 @@
   .pair { display: flex; gap: 10px; }
   .pair .btn { flex: 1; padding: 0 10px; }
   #puse[aria-pressed="true"] { border-color: var(--lift); color: var(--lift); }
+  #from h1 { font-size: 17px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .filmed[aria-pressed="true"] { color: var(--lift); }
+  .pair .quiet { flex: 1; }
   .quiet { min-height: 44px; color: var(--soft); font-size: 15px; }
 </style>
 </head>
 <body>
 
 <main id="edit" class="screen">
+  <div id="from" class="bar" hidden>
+    <button class="btn studio">Studio</button>
+    <h1 id="epname"></h1>
+    <button class="btn filmed"></button>
+  </div>
   <p id="install" class="tip" hidden>Tap Share, then Add to Home Screen. Open it from there before you paste a script, because Safari and the home screen app keep separate scripts.</p>
   <div class="bar">
     <select id="pick" aria-label="Choose a script"></select>
@@ -233,7 +241,10 @@
     <button id="playall" class="btn">Play all</button>
     <button id="saveall" class="btn main">Save all</button>
   </div>
-  <button id="clear" class="quiet">Clear clips</button>
+  <div class="pair">
+    <button id="clear" class="quiet">Clear clips</button>
+    <button class="quiet filmed" hidden></button>
+  </div>
 </section>
 
 <section id="player" class="screen" aria-label="Player" hidden>
@@ -274,6 +285,65 @@ let cur = Math.min(store.get("cur", 0), scripts.length - 1);
 const set = Object.assign({ wpm: 140, size: 32, area: 36, facing: "user", byPart: true, small: false }, store.get("set", {}));
 const saveSet = () => store.set("set", set);
 
+/* ---------- Episodes from /studio ----------
+   A script opened from an episode carries its id (ep) and language. The episode
+   is the original: its words are pulled in on load, and edits here go back. */
+const FIELD = { zh: "script", en: "scriptEn" };
+function studio(name) { try { return JSON.parse(localStorage.getItem("studio:" + name)) || {}; } catch { return {}; } }
+function putStudio(name, v) { try { localStorage.setItem("studio:" + name, JSON.stringify(v)); } catch {} }
+const epOf = (s) => s.ep ? studio("episodes")[s.ep] : null;
+function pull() {
+  const all = studio("episodes"), ask = new URLSearchParams(location.search), ep = ask.get("ep");
+  if (ep && Object.hasOwn(all, ep)) {
+    const want = ask.get("lang") === "en" ? "en" : "zh";
+    for (const lang of ["en", "zh"]) {
+      if (lang !== want && !all[ep][FIELD[lang]]) continue;
+      if (!scripts.some((s) => s.ep === ep && s.lang === lang)) scripts.unshift({ id: uid(), text: "", ep, lang });
+    }
+    cur = scripts.findIndex((s) => s.ep === ep && s.lang === want);
+  }
+  for (const s of scripts) {
+    if (!s.ep) continue;
+    const e = all[s.ep];
+    if (!e) { delete s.ep; delete s.name; continue; }
+    s.text = e[FIELD[s.lang]] || "";
+    s.name = `${e.no}. ${e.dept || "Episode"} ${s.lang === "en" ? "EN" : "中文"}`;
+  }
+  if (location.search) history.replaceState(null, "", location.pathname);
+}
+function setEpisode(s, data) {
+  const all = studio("episodes");
+  if (!all[s.ep]) return;
+  all[s.ep] = { ...all[s.ep], ...data };
+  putStudio("episodes", all);
+}
+function drawEpisode() {
+  const s = scripts[cur], e = epOf(s);
+  $("from").hidden = !e;
+  if (e) $("epname").textContent = s.name;
+  for (const b of document.querySelectorAll(".filmed")) {
+    b.hidden = !e;
+    b.setAttribute("aria-pressed", String(!!e?.steps?.film));
+    b.textContent = e?.steps?.film ? "Filmed" : "Mark filmed";
+  }
+}
+for (const b of document.querySelectorAll(".filmed")) b.onclick = () => {
+  const s = scripts[cur], e = epOf(s);
+  if (!e) return;
+  setEpisode(s, { steps: { ...(e.steps || {}), film: !e.steps?.film } });
+  drawEpisode();
+};
+document.querySelector(".studio").onclick = () => { location.href = "/studio#ep-" + scripts[cur].ep; };
+/* Keep the old wording in the episode's Earlier versions. */
+let before = "";
+$("text").onfocus = () => { before = $("text").value; };
+$("text").onchange = () => {
+  const s = scripts[cur];
+  if (!epOf(s) || !before || before === s.text) return;
+  putStudio("history", { ...studio("history"), [uid()]: { ep: s.ep, field: FIELD[s.lang], old: before, by: "you", at: Date.now() } });
+  before = s.text;
+};
+
 /* A part is a paragraph. A script with no blank lines is split at every line. */
 function split(text) {
   const t = text.replace(/\r/g, "").trim();
@@ -290,8 +360,9 @@ function wordCount(t) {
   const rest = (t.replace(cjk, " ").match(/[\p{L}\p{N}][^\s]*/gu) || []).length;
   return Math.round(han * 0.6 + rest);
 }
-const titleOf = (s) => s.text.trim().split("\n")[0].slice(0, 50) || "Untitled script";
+const titleOf = (s) => s.name || s.text.trim().split("\n")[0].slice(0, 50) || "Untitled script";
 function drawEdit() {
+  drawEpisode();
   $("pick").replaceChildren(...scripts.map((s, i) => {
     const n = clips.filter((c) => c.sid === s.id).length;
     return new Option(titleOf(s) + (n ? ` (${many(n, "clip")})` : ""), i, false, i === cur);
@@ -305,7 +376,7 @@ function drawEdit() {
 }
 function saveScripts() { store.set("scripts", scripts); store.set("cur", cur); drawEdit(); }
 function choose(i) { cur = i; $("text").value = scripts[cur].text; $("text").scrollTop = 0; spot = { i: 0, f: 0 }; saveScripts(); }
-$("text").oninput = () => { scripts[cur].text = $("text").value; spot = { i: 0, f: 0 }; saveScripts(); };
+$("text").oninput = () => { scripts[cur].text = $("text").value; if (scripts[cur].ep) setEpisode(scripts[cur], { [FIELD[scripts[cur].lang]]: scripts[cur].text }); spot = { i: 0, f: 0 }; saveScripts(); };
 $("pick").onchange = (e) => choose(+e.target.value);
 $("new").onclick = () => {
   const empty = scripts.findIndex((s) => !s.text.trim() && !clips.some((c) => c.sid === s.id));
@@ -315,8 +386,9 @@ $("new").onclick = () => {
 };
 $("del").onclick = () => {
   const gone = mine();
-  if (gone.length ? !confirm(`Delete this script and its ${many(gone.length, "clip")}?`)
-    : scripts[cur].text.trim() && !confirm("Delete this script?")) return;
+  const own = epOf(scripts[cur]) ? "Remove this script from the teleprompter? The episode stays in Studio." : "Delete this script?";
+  if (gone.length ? !confirm(`${own} Its ${many(gone.length, "clip")} will be deleted.`)
+    : scripts[cur].text.trim() && !confirm(own)) return;
   removeClips(gone);
   scripts.splice(cur, 1);
   if (!scripts.length) scripts = [{ id: uid(), text: "" }];
@@ -840,6 +912,7 @@ $("psave").onclick = async () => {
 };
 
 /* ---------- Start ---------- */
+pull();
 applySet();
 choose(cur);
 roll(false);
@@ -860,8 +933,10 @@ roll(false);
   } catch {}
   navigator.storage?.persist?.().catch(() => {});
 })();
+/* Back and forward can restore this page as it was; the episode may have moved on. */
+addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-$("install").hidden = !ios || navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+$("install").hidden = !ios || !!scripts[cur].ep || navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 </script>
 </body>
 </html>
