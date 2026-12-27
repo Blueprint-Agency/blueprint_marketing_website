@@ -31,7 +31,7 @@
     --soft: rgba(255,255,255,.72); --line: rgba(255,255,255,.2);
     --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
     --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
-    --size: 32px; --area: 36%;
+    --size: 32px; --area: 36%; --y: 0px; --line: 34%;
   }
   * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
@@ -64,10 +64,11 @@
   #cam { user-select: none; -webkit-user-select: none; }
   #view { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center top; }
   #view.mirror { transform: scaleX(-1); }
-  #prompt { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--st) + var(--area)); overflow: hidden;
+  #prompt { position: absolute; left: 0; right: 0; top: var(--y); height: calc(var(--st) + var(--area));
     touch-action: none; cursor: grab;
     background: linear-gradient(rgba(0,0,0,.68) 75%, transparent); --line-at: calc(var(--st) + 14px); }
-  #clip { position: absolute; inset: 0;
+  #prompt.moved { background: linear-gradient(transparent, rgba(0,0,0,.68) var(--line-at), rgba(0,0,0,.68) 75%, transparent); }
+  #clip { position: absolute; inset: 0; overflow: hidden;
     -webkit-mask-image: linear-gradient(transparent, #000 var(--line-at), #000 72%, transparent);
     mask-image: linear-gradient(transparent, #000 var(--line-at), #000 72%, transparent); }
   #words { position: absolute; top: var(--line-at); left: 28px; right: 20px; will-change: transform;
@@ -78,6 +79,12 @@
   #words .dim { opacity: .38; }
   #mark { position: absolute; left: 8px; top: calc(var(--line-at) + var(--size) * .66 - 8px);
     border: 8px solid transparent; border-left: 12px solid var(--lift); border-right: 0; }
+  #move { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -50%); padding: 7px; touch-action: none; cursor: grab; }
+  #move span { display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 13px 0 9px; border-radius: 16px;
+    background: rgba(14,16,19,.85); box-shadow: 0 0 0 1px rgba(255,255,255,.28); font-size: 14px; font-weight: 600; }
+  #move svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  #move.on { cursor: grabbing; }
+  #move.on span { background: var(--lift); color: #000; }
   #big { position: absolute; inset: 0; display: grid; place-items: center; font-size: 150px; font-weight: 700;
     text-shadow: 0 2px 24px #000; pointer-events: none; }
   #camerr { position: absolute; left: 24px; right: 24px; top: 46%; text-align: center; font-size: 17px; line-height: 1.5; }
@@ -114,8 +121,11 @@
      and the controls take the other. JS sets .lens-right when it is on the right. */
   @media (orientation: landscape) and (max-height: 600px) {
     #view { object-position: left center; }
-    #prompt { right: auto; width: calc(var(--sl) + 46%); height: 100%; --line-at: 34%;
+    #prompt, #prompt.moved { top: 0; right: auto; width: calc(var(--sl) + 46%); height: 100%; --line-at: var(--line);
       background: linear-gradient(90deg, rgba(0,0,0,.68) 80%, transparent); }
+    #clip { -webkit-mask-image: linear-gradient(transparent, #000 var(--line-at), #000 88%, transparent);
+      mask-image: linear-gradient(transparent, #000 var(--line-at), #000 88%, transparent); }
+    #move { left: 100%; top: calc(var(--line-at) + var(--size) * .66); }
     #words { left: calc(var(--sl) + 20px); }
     #mark { left: calc(var(--sl) + 3px); }
     #panel #area-row { display: none; }
@@ -130,7 +140,8 @@
     .lens-right #view { object-position: right center; }
     .lens-right #view.mirror { object-position: left center; }
     #view.mirror { object-position: right center; }
-    .lens-right #prompt { left: auto; right: 0; width: calc(var(--sr) + 46%); background: linear-gradient(270deg, rgba(0,0,0,.68) 80%, transparent); }
+    .lens-right #move { left: 0; transform: translate(-80%, -50%); }
+    .lens-right #prompt, .lens-right #prompt.moved { left: auto; right: 0; width: calc(var(--sr) + 46%); background: linear-gradient(270deg, rgba(0,0,0,.68) 80%, transparent); }
     .lens-right #words { left: 24px; right: calc(var(--sr) + 14px); }
     .lens-right #mark { left: 4px; }
     .lens-right #dock { right: auto; left: 0; padding: 10px 0 10px calc(var(--sl) + 8px); align-items: flex-start; }
@@ -195,7 +206,8 @@
 
 <section id="cam" class="screen" aria-label="Camera" hidden>
   <video id="view" autoplay playsinline muted></video>
-  <div id="prompt"><div id="clip"><div id="words"></div></div><div id="mark"></div></div>
+  <div id="prompt"><div id="clip"><div id="words"></div></div><div id="mark"></div>
+    <button id="move" role="slider" aria-label="Script position" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><span><svg viewBox="0 0 24 24"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg>Move</span></button></div>
   <div id="big" aria-live="assertive" hidden></div>
   <div id="camerr" role="alert" hidden><p></p><button class="btn main">Try again</button></div>
   <div id="dock">
@@ -282,7 +294,7 @@ let scripts = store.get("scripts", []);
 scripts = (Array.isArray(scripts) ? scripts : []).map((s) => typeof s === "string" ? { id: uid(), text: s } : s);
 if (!scripts.length) scripts = [{ id: uid(), text: "" }];
 let cur = Math.min(store.get("cur", 0), scripts.length - 1);
-const set = Object.assign({ wpm: 140, size: 32, area: 36, facing: "user", byPart: true, small: false }, store.get("set", {}));
+const set = Object.assign({ wpm: 140, size: 32, area: 36, y: 0, line: 34, facing: "user", byPart: true, small: false }, store.get("set", {}));
 const saveSet = () => store.set("set", set);
 
 /* ---------- Episodes from /studio ----------
@@ -555,6 +567,68 @@ $("prompt").onpointerup = (e) => {
 };
 $("prompt").onpointercancel = () => { drag = null; };
 
+/* ---------- Where the words sit ----------
+   Upright, Move slides the whole block: set.y is how far down the free space it
+   is, from 0 (at the lens) to 1 (just above the controls), so it always fits.
+   Sideways the block fills the height, and Move sets the level of the reading
+   line instead (set.line, a percentage). */
+const sideways = matchMedia("(orientation: landscape) and (max-height: 600px)");
+const LINE = [8, 70];
+let grip = null, putY = 0;
+function room() {
+  return Math.max(0, $("rec").parentNode.getBoundingClientRect().top - 66 - $("prompt").offsetHeight);
+}
+function putPrompt() {
+  if ($("cam").hidden) return;
+  let y = set.y * room();
+  /* The settings and the buttons after a take would cover low words: lift them clear. */
+  for (const id of ["panel", "after"])
+    if (!$(id).hidden) y = Math.max(0, Math.min(y, $(id).getBoundingClientRect().top - 24 - $("prompt").offsetHeight));
+  putY = y;
+  const root = document.documentElement.style;
+  root.setProperty("--y", y + "px");
+  root.setProperty("--line", set.line + "%");
+  $("prompt").classList.toggle("moved", y > 0);
+  $("move").hidden = !$("panel").hidden;
+  $("move").setAttribute("aria-valuenow", Math.round(sideways.matches ? (set.line - LINE[0]) / (LINE[1] - LINE[0]) * 100 : set.y * 100));
+}
+/* px from where the block was when the drag began; the top is sticky. */
+function shift(from, px) {
+  if (sideways.matches) set.line = bound(from + px / $("prompt").offsetHeight * 100, ...LINE);
+  else {
+    const y = from * room() + px;
+    set.y = room() && y > 16 ? Math.min(1, y / room()) : 0;
+  }
+  putPrompt();
+}
+const where = () => sideways.matches ? set.line : room() && putY / room();
+$("move").onpointerdown = (e) => {
+  e.stopPropagation();
+  if (grip) return;
+  grip = { id: e.pointerId, y: e.clientY, from: where() };
+  $("move").setPointerCapture(e.pointerId);
+  $("move").classList.add("on");
+};
+$("move").onpointermove = (e) => {
+  e.stopPropagation();
+  if (grip?.id === e.pointerId) shift(grip.from, e.clientY - grip.y);
+};
+$("move").onpointerup = $("move").onpointercancel = (e) => {
+  e.stopPropagation();
+  if (grip?.id !== e.pointerId) return;
+  grip = null;
+  $("move").classList.remove("on");
+  saveSet();
+};
+$("move").onkeydown = (e) => {
+  const by = { ArrowUp: -24, ArrowDown: 24 }[e.key];
+  if (!by) return;
+  e.preventDefault();
+  shift(where(), by);
+  saveSet();
+};
+for (const id of ["cam", "prompt", "dock"]) new ResizeObserver(putPrompt).observe($(id));
+
 function applySet() {
   document.documentElement.style.setProperty("--size", set.size + "px");
   document.documentElement.style.setProperty("--area", set.area + "%");
@@ -575,6 +649,7 @@ for (const k of ["byPart", "small"]) {
 function panel(open) {
   $("panel").hidden = !open;
   $("adjust").setAttribute("aria-expanded", String(open));
+  putPrompt();
   ui();
 }
 $("adjust").onclick = () => panel($("panel").hidden);
