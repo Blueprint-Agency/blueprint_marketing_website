@@ -5,7 +5,9 @@
 
   This repository is public, so no episode, task or brief is in this file. They
   live in the browser's localStorage under "studio:" and get in and out through
-  a backup file (Settings). /teleprompter reads and writes studio:episodes too.
+  a backup file (Settings). /studio/episodes.enc.json is a starting copy,
+  encrypted with AES-256-GCM under a random 140-bit code that only the owner
+  has. Never commit the code. /teleprompter reads and writes studio:episodes too.
 -->
 <html lang="en">
 <head>
@@ -195,7 +197,7 @@ function refresh(){
  if(a&&document.activeElement===document.body)$(a)?.focus({preventScroll:true});
 }
 function board(){
- const L=list();if(!L.length)return'<div class="pad"><h2>No episodes yet</h2><p class="empty">Load your backup file to bring in your episodes, or add your first one.</p><div class="row"><button class="pri" data-a="load">Load a backup file</button><button data-a="add">Add episode</button></div></div>';
+ const L=list();if(!L.length)return'<div class="pad"><h2>No episodes yet</h2><p class="mute" style="margin-top:8px">Paste your unlock code to bring in your episodes.</p>'+unlockForm()+'<p class="mute" style="margin:28px 0 8px">Or start another way</p><div class="row"><button data-a="load">Load a backup file</button><button data-a="add">Add episode</button></div></div>';
  const open=L.filter(e=>!isDone(e,'post')).sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1),n=open[0],tot=L.reduce((s,e)=>s+stepsOf(e).length,0),dn=L.reduce((s,e)=>s+stepsOf(e).filter(x=>isDone(e,x[0])).length,0);
  let up='';
  if(n){const s=nextOf(n)||STEPS[5];up=`<div><p>Next up, episode ${esc(n.no)}: ${esc(n.dept)}</p><h2>${esc(s[2])}</h2><p>Goes out ${esc(nice(n.date))}, ${esc(when(n.date))}</p></div><div><div class="row"><button id="nx1" data-a="${s[0]=='film'?'tele':'open'}" data-id="${esc(n.id)}">${s[0]=='film'?'Open teleprompter':'Open episode '+esc(n.no)}</button><button id="nx2" class="gh" data-a="step" data-id="${esc(n.id)}" data-k="${s[0]}">Mark done</button></div><p style="margin-top:14px">${L.length-open.length} of ${L.length} posted, ${dn} of ${tot} steps done</p><div class="bar"><i style="width:${dn/tot*100}%"></i></div></div>`}
@@ -210,6 +212,7 @@ function calendar(){
 }
 const settings=()=>`<div class="pad" style="max-width:760px"><h2 style="margin-bottom:18px">Settings</h2>
 <div class="f"><span class="lb">Backup</span><p class="mute" style="margin-bottom:10px">Your episodes are stored on this device only. Save a backup file now and then, and use it to move your work to another phone or computer. Loading a file replaces what is here.</p><div class="row"><button class="pri" data-a="backup">Save backup file</button><button data-a="load">Load a backup file</button></div></div>
+<div class="f"><label for="uc">Unlock code</label><p class="mute">Brings back the starting episodes and to-dos, and replaces the ones here.</p>${unlockForm()}</div>
 <div class="f"><label for="sp">Assistant passcode</label><p class="mute" style="margin-bottom:6px">The STUDIO_PASSCODE set on the website. Kept on this device and left out of backups.</p><input id="sp" type="password" autocomplete="off" value="${esc(localStorage['studio:pass']||'')}"></div>
 <div class="f"><label for="sb">About you and the series</label><p class="mute" style="margin-bottom:6px">The assistant reads this before every reply.</p><textarea id="sb" rows="6">${esc(localStorage['studio:brief']||'')}</textarea></div></div>`;
 async function backup(){
@@ -219,13 +222,22 @@ async function backup(){
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 function pickFile(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;
  let d;try{d=JSON.parse(await f.text())}catch{}
+ bring(d)};i.click()}
+/* The unlock code opens the encrypted starting copy. */
+const unlockForm=()=>`<form id="uf" class="row" style="margin-top:8px"><input id="uc" style="flex:1 1 220px" aria-label="Unlock code" placeholder="Paste your unlock code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" required><button class="pri">Unlock</button></form>`;
+async function unlock(v){
+ const code=v.toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1'),raw=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+ let box;try{const res=await fetch('/studio/episodes.enc.json');if(!res.ok)throw 0;box=await res.json()}catch{toast('The episodes could not be downloaded. Check your connection and try again.');return}
+ let d;try{const key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode('studio:'+code)),'AES-GCM',false,['decrypt']);d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(box.iv)},key,raw(box.data))))}catch{toast('That code did not work. Copy the whole code and try again.');return}
+ bring(d)}
+function bring(d){
  const ok=o=>o&&typeof o=='object'&&!Array.isArray(o)&&Object.entries(o).every(([k,v])=>/^[\w-]+$/.test(k)&&v&&typeof v=='object');
  if(d?.app!='studio'||!ok(d.episodes)||!COLS.every(c=>d[c]===undefined||ok(d[c]))){toast('That is not a Studio backup file.');return}
- if(Object.keys(eps).length&&!confirm(`Replace the ${Object.keys(eps).length} episodes on this device with the ${Object.keys(d.episodes).length} in this file?`))return;
+ if(Object.keys(eps).length&&!confirm(`Replace the ${Object.keys(eps).length} episodes on this device with the ${Object.keys(d.episodes).length} you are loading? Any changes made here will be lost.`))return;
  const was=COLS.map(c=>localStorage['studio:'+c]);
- try{COLS.forEach(c=>save(c,d[c]||{}));if(typeof d.brief=='string')localStorage['studio:brief']=d.brief}
+ try{COLS.forEach(c=>{if(d[c])save(c,d[c])});if(typeof d.brief=='string')localStorage['studio:brief']=d.brief}
  catch{COLS.forEach((c,n)=>{if(was[n]===undefined)delete localStorage['studio:'+c];else localStorage['studio:'+c]=was[n]});toast('That file is too big to store here.');return}
- month=null;shown='';COLS.forEach(emit);location.hash='episodes';toast(`${Object.keys(d.episodes).length} episodes loaded`)};i.click()}
+ month=null;shown='';COLS.forEach(emit);location.hash='episodes';toast(`${Object.keys(d.episodes).length} episodes loaded`)}
 const taskRows=()=>{const T=Object.values(tasks).sort((a,b)=>!!a.done-!!b.done||((a.due||'9')<(b.due||'9')?-1:1));return T.map(t=>`<div class="task ${t.done?'done':''}"><label><input type="checkbox" id="t-${esc(t.id)}" data-t="${esc(t.id)}" ${t.done?'checked':''}><span>${esc(t.text)}</span></label><span class="${!t.done&&okDate(t.due)&&days(t.due)<0?'hot':'mute'}">${okDate(t.due)?esc(nice(t.due)):''}</span><button data-a="delt" data-id="${esc(t.id)}" aria-label="Remove ${esc(t.text)}">Remove</button></div>`).join('')||'<p class="empty">Nothing to do. Add a task above.</p>'};
 const todo=()=>`<div class="pad"><h2 style="margin-bottom:14px">To-do</h2><form id="addt"><input id="tt" aria-label="New task" placeholder="Add a task" required><input id="td" type="date" aria-label="Due date"><button class="pri">Add</button></form><div id="tl">${taskRows()}</div></div>`;
 function syncResults(){for(const e of list()){NUM.forEach(([k])=>{const x=$(`r-${e.id}-${k}`);if(x!==document.activeElement&&x.value!==String(e[k]??''))x.value=e[k]??''});$('ps-'+e.id).textContent=per(e,'saves');$('pl-'+e.id).textContent=per(e,'leads')}}
@@ -265,7 +277,7 @@ $('main').addEventListener('change',e=>{const x=e.target,id=cur();
  if(x.dataset.s)setStep(id,x.dataset.s,x.checked);if(x.id=='ns')patch(id,{noScreen:x.checked});
  if(x.dataset.t){tasks[x.dataset.t].done=x.checked;quiet(write('tasks/'+x.dataset.t,'update',{done:x.checked}));refresh()}
  if(x.dataset.r){const v=x.value===''?null:Math.max(0,+x.value||0),i=x.dataset.r;patch(i,{[x.dataset.k]:v})}});
-$('main').addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='addt'){newTask($('tt').value.trim(),$('td').value);e.target.reset();$('tt').focus()}});
+$('main').addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='uf')unlock($('uc').value);if(e.target.id=='addt'){newTask($('tt').value.trim(),$('td').value);e.target.reset();$('tt').focus()}});
 function newTask(text,due){if(!text)return;const id=uid('t'),d={text,due:okDate(due)?due:'',done:false};tasks[id]={...d,id};quiet(write('tasks/'+id,'set',d));refresh();return id}
 addEventListener('hashchange',()=>{$('app').classList.remove('chat');refresh()});
 
