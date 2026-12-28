@@ -18,6 +18,10 @@ const date = { type: "string" as const, description: "YYYY-MM-DD" };
 const text = {
   title: str, dept: str, script: str, prompt: str, caption: str,
   scriptEn: str, promptEn: str, captionEn: str,
+  hookResult: str, hookTime: str, hookWho: str, hookLevel: str,
+  hookResultEn: str, hookTimeEn: str, hookWhoEn: str, hookLevelEn: str,
+  hookP: str, hookA: str, hookS: str, hookE: str,
+  hookPEn: str, hookAEn: str, hookSEn: str, hookEEn: str,
 };
 
 /* Inputs are left on the API's default buffering, which validates them before
@@ -26,7 +30,7 @@ const TOOLS: Anthropic.Beta.BetaTool[] = [
   {
     name: "update_episode",
     description: "Change text fields or the posting date of one episode. Send only the fields that change, each with its complete new value. Saves at once; the person can undo.",
-    input_schema: { type: "object", properties: { id: str, date, ...text, materials: str, notes: str, url: str }, required: ["id"] },
+    input_schema: { type: "object", properties: { id: str, date, ...text, pase: { type: "string", enum: ["P", "A", "S", "E"] }, materials: str, notes: str, url: str }, required: ["id"] },
   },
   {
     name: "set_step",
