@@ -1,5 +1,5 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
+import { passcodeError } from "@/lib/studio";
 
 /**
  * The AI assistant behind /studio.
@@ -60,7 +60,6 @@ const TOOLS: Anthropic.Beta.BetaTool[] = [
 ];
 
 const fail = (code: string, status: number) => Response.json({ code }, { status });
-const digest = (s: string) => createHash("sha256").update(s).digest();
 
 function codeOf(e: unknown): string {
   if (e instanceof Anthropic.RateLimitError) return "rate_limited";
@@ -71,15 +70,9 @@ function codeOf(e: unknown): string {
 }
 
 export async function POST(req: Request) {
-  const passcode = process.env.STUDIO_PASSCODE;
-  if (!passcode || !process.env.ANTHROPIC_API_KEY) return fail("not_set_up", 503);
-
-  /* The page percent-encodes it, because a header cannot carry Chinese. */
-  const given = req.headers.get("x-studio-passcode") ?? "";
-  if (!timingSafeEqual(digest(given), digest(encodeURIComponent(passcode)))) {
-    await new Promise((r) => setTimeout(r, 1000));
-    return fail("wrong_passcode", 401);
-  }
+  if (!process.env.ANTHROPIC_API_KEY) return fail("not_set_up", 503);
+  const code = await passcodeError(req);
+  if (code) return fail(code, code === "not_set_up" ? 503 : 401);
 
   const raw = await req.text();
   if (raw.length > 1_500_000) return fail("prompt_too_large", 413);

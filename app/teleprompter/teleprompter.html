@@ -3,8 +3,9 @@
   Teleprompter: an internal tool, saved to an iPhone home screen.
 
   Standalone on purpose, like public/proposals: no app layout, no plain.css.
-  Everything stays on the phone. Scripts are in localStorage, clips are in
-  IndexedDB until they are cleared, and nothing is uploaded.
+  Clips stay on the phone, in IndexedDB until they are cleared, and are never
+  uploaded. Scripts are in localStorage. Those opened from a Studio episode are
+  shared with the owner's other devices by /studio/sync.js, once signed in.
 
   Kept out of search by the meta tag below and the X-Robots-Tag header in
   route.ts. It is NOT in robots.txt: a crawler blocked there would never
@@ -274,6 +275,7 @@
 </section>
 
 
+<script src="/studio/sync.js"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -282,7 +284,8 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("tp:" + k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem("tp:" + k, JSON.stringify(v)); } catch {} },
 };
-const show = (id) => { for (const s of ["edit", "cam", "clips", "player"]) $(s).hidden = s !== id; };
+const show = (id) => { for (const s of ["edit", "cam", "clips", "player"]) $(s).hidden = s !== id; if (id === "edit" && newer) catchUp(); };
+let newer = false;
 const clock = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 const size = (b) => b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(b / 1e6)) + " MB";
 const many = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
@@ -302,7 +305,7 @@ const saveSet = () => store.set("set", set);
    is the original: its words are pulled in on load, and edits here go back. */
 const FIELD = { zh: "script", en: "scriptEn" };
 function studio(name) { try { return JSON.parse(localStorage.getItem("studio:" + name)) || {}; } catch { return {}; } }
-function putStudio(name, v) { try { localStorage.setItem("studio:" + name, JSON.stringify(v)); } catch {} }
+function putStudio(name, v) { try { localStorage.setItem("studio:" + name, JSON.stringify(v)); window.StudioSync?.soon(); } catch {} }
 const epOf = (s) => s.ep ? studio("episodes")[s.ep] : null;
 function pull() {
   const all = studio("episodes"), ask = new URLSearchParams(location.search), ep = ask.get("ep");
@@ -329,6 +332,16 @@ function setEpisode(s, data) {
   all[s.ep] = { ...all[s.ep], ...data };
   putStudio("episodes", all);
 }
+/* Newer words from another device. They wait until the edit screen is showing,
+   so a script never changes in the middle of a recording. */
+function catchUp() {
+  newer = $("edit").hidden;
+  if (newer) return;
+  pull();
+  if ($("text").value !== scripts[cur].text) { $("text").value = scripts[cur].text; before = scripts[cur].text; }
+  saveScripts();
+}
+if (window.StudioSync) StudioSync.onchange = catchUp;
 function drawEpisode() {
   const s = scripts[cur], e = epOf(s);
   $("from").hidden = !e;

@@ -4,8 +4,10 @@
   Claude artifact and ported here so it can open episodes in /teleprompter.
 
   This repository is public, so no episode, task or brief is in this file. They
-  live in the browser's localStorage under "studio:" and get in and out through
-  a backup file (Settings). /studio/episodes.enc.json is a starting copy,
+  live in the browser's localStorage under "studio:". public/studio/sync.js keeps
+  that in step with one shared copy behind STUDIO_PASSCODE, so every device shows
+  the same episodes. Without it, they move by backup file (Settings).
+  /studio/episodes.enc.json is a starting copy,
   encrypted with AES-256-GCM under a random 140-bit code that only the owner
   has. Never commit the code. /teleprompter reads and writes studio:episodes too.
 -->
@@ -52,7 +54,7 @@ header h1{font-size:18px;font-weight:800;white-space:nowrap}
 nav{display:flex;gap:2px;flex:1}
 nav a{padding:10px 12px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:600;font-size:15px}
 nav a[aria-current=page]{background:var(--soft);color:var(--key)}
-#save{white-space:nowrap}
+#save{white-space:nowrap;padding:10px 0}
 main{overflow:auto;padding:0 0 90px}
 #ask{display:none}
 @media(max-width:1040px){#app{grid-template-columns:minmax(0,1fr)}#ask{display:block;position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 6px 20px #0005;padding:0 22px;min-height:52px;border-radius:26px}}
@@ -62,7 +64,7 @@ main{overflow:auto;padding:0 0 90px}
 <header>
 <h1>一人公司AI Studio</h1>
 <nav aria-label="Views"><a href="#episodes">Episodes</a><a href="#calendar">Calendar</a><a href="#todo">To-do</a><a href="#templates">Templates</a><a href="#results">Results</a><a href="#settings">Settings</a></nav>
-<span id="save" class="mute" role="status">Loading</span>
+<a id="save" class="mute" href="#settings" role="status">Loading</a>
 </header>
 
 <style>
@@ -138,6 +140,7 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 <button id="ask" class="pri">Ask AI</button>
 <div id="toast" role="status" hidden></div>
 
+<script src="/studio/sync.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -169,7 +172,7 @@ const COLS=['episodes','tasks','history','chat'],subs={};
 const load=c=>{try{const v=JSON.parse(localStorage['studio:'+c]||'{}');return v&&typeof v=='object'?v:{}}catch{return{}}};
 const shot=c=>({docs:Object.entries(load(c)).map(([id,d])=>({id,data:()=>d}))});
 const emit=c=>(subs[c]||[]).forEach(f=>f(shot(c)));
-const save=(c,v)=>{localStorage['studio:'+c]=JSON.stringify(v)};
+const save=(c,v)=>{localStorage['studio:'+c]=JSON.stringify(v);if(c!='chat')StudioSync.soon()};
 function change(path,f){const[c,id]=path.split('/'),all=load(c);f(all,id);
  if(c=='history'){const ids=Object.keys(all).sort((a,b)=>all[b].at-all[a].at);ids.slice(300).forEach(i=>delete all[i])}
  save(c,all)}
@@ -188,7 +191,7 @@ function write(path,op,data){
  pend[path]=(pend[path]||0)+1;$('save').textContent='Saving';
  const run=()=>op=='delete'?db.doc(path).delete():db.doc(path)[op](data);
  const p=(queue[path]||Promise.resolve()).catch(()=>{}).then(run);queue[path]=p;
- return p.then(()=>{pend[path]--;if(!Object.values(pend).some(Boolean))$('save').textContent='Saved'},e=>{pend[path]--;$('save').textContent='Not saved';toast('That change was not saved.','Try again',()=>write(path,op,data).catch(()=>{}));throw e});
+ return p.then(()=>{pend[path]--;if(!Object.values(pend).some(Boolean))$('save').textContent=saved()},e=>{pend[path]--;$('save').textContent='Not saved';toast('That change was not saved.','Try again',()=>write(path,op,data).catch(()=>{}));throw e});
 }
 const quiet=p=>p.catch(()=>{});
 function patch(id,data){if(!eps[id])return;eps[id]={...eps[id],...data};quiet(write('episodes/'+id,'update',data));refresh()}
@@ -244,7 +247,8 @@ function refresh(){
  if(a&&document.activeElement===document.body)$(a)?.focus({preventScroll:true});
 }
 function board(){
- const L=list();if(!L.length)return'<div class="pad"><h2>No episodes yet</h2><p class="mute" style="margin-top:8px">Paste your unlock code to bring in your episodes.</p>'+unlockForm()+'<p class="mute" style="margin:28px 0 8px">Or start another way</p><div class="row"><button data-a="load">Load a backup file</button><button data-a="add">Add episode</button></div></div>';
+ const L=list();if(!L.length&&StudioSync.state=='syncing')return'<p class="pad mute">Loading your episodes…</p>';
+ if(!L.length)return`<div class="pad"><h2>No episodes yet</h2>${StudioSync.state=='ok'?'':'<div style="max-width:520px;margin-top:14px">'+account()+'</div>'}<p class="mute" style="margin:28px 0 8px">${StudioSync.state=='ok'?'Bring in a backup file, or start a new one.':'Or start on this device only'}</p><div class="row"><button data-a="load">Load a backup file</button><button data-a="add">Add episode</button></div></div>`;
  const open=L.filter(e=>!isDone(e,'post')).sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1),n=open[0],tot=L.reduce((s,e)=>s+stepsOf(e).length,0),dn=L.reduce((s,e)=>s+stepsOf(e).filter(x=>isDone(e,x[0])).length,0);
  let up='';
  if(n){const s=nextOf(n)||STEPS[5];up=`<div><p>Next up, episode ${esc(n.no)}: ${esc(n.dept)}</p><h2>${esc(s[2])}</h2><p>Goes out ${esc(nice(n.date))}, ${esc(when(n.date))}</p></div><div><div class="row"><button id="nx1" data-a="${s[0]=='film'?'tele':'open'}" data-id="${esc(n.id)}">${s[0]=='film'?'Open teleprompter':'Open episode '+esc(n.no)}</button><button id="nx2" class="gh" data-a="step" data-id="${esc(n.id)}" data-k="${s[0]}">Mark done</button></div><p style="margin-top:14px">${L.length-open.length} of ${L.length} posted, ${dn} of ${tot} steps done</p><div class="bar"><i style="width:${dn/tot*100}%"></i></div></div>`}
@@ -258,10 +262,29 @@ function calendar(){
  return`<div class="pad"><div class="head"><h2>${month.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h2><div class="row"><button id="mp" data-a="mon" data-n="-1">Previous</button><button id="mn" data-a="mon" data-n="1">Next</button></div></div><div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="dn">${x}</div>`).join('')}${c}</div><p class="mute" style="margin-top:12px">Open an episode to change its date. Paler ones are already posted.</p></div>`;
 }
 const settings=()=>`<div class="pad" style="max-width:760px"><h2 style="margin-bottom:18px">Settings</h2>
-<div class="f"><span class="lb">Backup</span><p class="mute" style="margin-bottom:10px">Your episodes are stored on this device only. Save a backup file now and then, and use it to move your work to another phone or computer. Loading a file replaces what is here.</p><div class="row"><button class="pri" data-a="backup">Save backup file</button><button data-a="load">Load a backup file</button></div></div>
+<div class="f">${account()}</div>
+<div class="f"><span class="lb">Backup</span><p class="mute" style="margin-bottom:10px">Save a backup file now and then, so you can go back if something is deleted by mistake. Loading a file replaces what is here${StudioSync.state=='ok'?', on all your devices':''}.</p><div class="row"><button class="pri" data-a="backup">Save backup file</button><button data-a="load">Load a backup file</button></div></div>
 <div class="f"><label for="uc">Unlock code</label><p class="mute">Brings back the starting episodes and to-dos, and replaces the ones here.</p>${unlockForm()}</div>
-<div class="f"><label for="sp">Assistant passcode</label><p class="mute" style="margin-bottom:6px">The STUDIO_PASSCODE set on the website. Kept on this device and left out of backups.</p><input id="sp" type="password" autocomplete="off" value="${esc(localStorage['studio:pass']||'')}"></div>
 <div class="f"><label for="sb">About you and the series</label><p class="mute" style="margin-bottom:6px">The assistant reads this before every reply.</p><textarea id="sb" rows="6">${esc(localStorage['studio:brief']||'')}</textarea></div></div>`;
+/* Sync: one passcode per device, checked by the website before it is kept. */
+const SYNC={ok:'Synced',syncing:'Syncing',off:'This device only',offline:'Offline, saved here',wrong_passcode:'Enter passcode',not_set_up:'Sync is not set up',too_large:'Too big to sync'};
+const saved=()=>SYNC[StudioSync.state]||'Not synced yet';
+const account=()=>StudioSync.state=='off'||StudioSync.state=='wrong_passcode'?`<form id="si"><label for="sp">Your passcode</label><p class="mute" style="margin-bottom:8px">Enter it once on each phone or computer to see the same episodes everywhere. It also turns on the AI assistant.</p><div class="row"><input hidden autocomplete="username" name="username" value="studio"><input id="sp" name="password" type="password" autocomplete="current-password" style="flex:1 1 220px" required><button class="pri">Sign in</button></div></form>`
+ :`<span class="lb">Sync</span><p class="mute" style="margin-bottom:10px">${{ok:'Signed in. Changes you make here show up on your other devices, and theirs show up here.',syncing:'Checking for changes…',offline:'You are offline. Changes are saved on this device and will be sent when you are back online.',not_set_up:'The website has no storage connected yet, so episodes stay on this device.',too_large:'There is too much text to sync. Delete episodes you no longer need.'}[StudioSync.state]||'The last sync did not go through. It will try again by itself. Your changes are saved on this device.'}</p><button data-a="signout">Sign out and clear this device</button>`;
+async function signIn(){const b=$('si').querySelector('button'),p=$('sp').value.trim();if(!p)return;b.disabled=true;b.textContent='Signing in';
+ const s=await StudioSync.signIn(p);b.disabled=false;b.textContent='Sign in';
+ if(s=='ok'){toast('Signed in. Your episodes are up to date.');location.hash='episodes'}else toast({wrong_passcode:'That passcode did not work. Check it and try again.',not_set_up:'Sync is not switched on yet. The website needs a database and STUDIO_PASSCODE in Vercel.',offline:'The website could not be reached. Check your connection and try again.'}[s]||'Signing in did not work. Try again in a minute.')}
+async function signOut(){if(!confirm('Sign out and remove your episodes from this device? They stay online, ready for the next time you sign in.'))return;
+ const s=await StudioSync.signOut();if(s!='off'){toast('Not signed out, because some changes here have not been sent yet. Try again when you are online.');return}
+ location.hash='episodes';location.reload()}
+StudioSync.before=async()=>{Object.keys(tim).forEach(k=>tim[k].now());await Promise.allSettled(Object.values(queue))};
+StudioSync.onchange=()=>{COLS.forEach(emit);
+ /* The field being edited is skipped by refresh, but must not keep old text. Anything typed is already saved. */
+ const x=document.activeElement,k=x?.dataset?.f,e=eps[onScreen()];if(k&&e&&x.value!==String(e[k]??'')){x.value=e[k]??'';orig[k]=x.value}
+ if(view()=='templates'&&!x?.dataset?.tp){shown='';refresh()}};
+StudioSync.onstate=s=>{if(loaded&&!Object.values(pend).some(Boolean))$('save').textContent=saved();
+ const v=view();if(s!=last&&(v=='settings'||(v=='episodes'&&!list().length))&&!['sp','sb','uc'].includes(document.activeElement?.id)){shown='';refresh()}last=s};
+let last;
 async function backup(){
  const d={app:'studio',version:1,saved:new Date().toISOString(),brief:localStorage['studio:brief']||'',templates:mine()};COLS.forEach(c=>d[c]=load(c));
  const f=new File([JSON.stringify(d,null,1)],`studio-backup-${today()}.json`,{type:'application/json'});
@@ -281,7 +304,7 @@ function bring(d){
  if(d?.app=='studio-hooks'&&d.episodes&&typeof d.episodes=='object'){pack(d);return}
  const ok=o=>o&&typeof o=='object'&&!Array.isArray(o)&&Object.entries(o).every(([k,v])=>/^[\w-]+$/.test(k)&&v&&typeof v=='object');
  if(d?.app!='studio'||!ok(d.episodes)||!COLS.every(c=>d[c]===undefined||ok(d[c]))){toast('That is not a Studio backup file.');return}
- if(Object.keys(eps).length&&!confirm(`Replace the ${Object.keys(eps).length} episodes on this device with the ${Object.keys(d.episodes).length} you are loading? Any changes made here will be lost.`))return;
+ if(Object.keys(eps).length&&!confirm(`Replace the ${Object.keys(eps).length} episodes ${StudioSync.state=='off'?'on this device':'on all your devices'} with the ${Object.keys(d.episodes).length} you are loading? Any changes since that file was saved will be lost.`))return;
  const was=COLS.map(c=>localStorage['studio:'+c]);
  try{COLS.forEach(c=>{if(d[c])save(c,d[c])});if(typeof d.brief=='string')localStorage['studio:brief']=d.brief;if(d.templates&&typeof d.templates=='object')localStorage['studio:templates']=JSON.stringify(d.templates)}
  catch{COLS.forEach((c,n)=>{if(was[n]===undefined)delete localStorage['studio:'+c];else localStorage['studio:'+c]=was[n]});toast('That file is too big to store here.');return}
@@ -302,7 +325,7 @@ function detail(id){const e=eps[id],ta=(k,copy,x='')=>`<div class="f"><div class
 function syncDetail(id){const e=eps[id];syncHooks(e);$('dh').textContent=`Episode ${e.no}: ${e.dept||''}`;$('dur').textContent='Reading time '+dur(e[lk('script')])+'. Changes save as you type.';
  $('ds').innerHTML=stepsOf(e).map(s=>`<label class="chk"><input type="checkbox" id="d-${s[0]}" data-s="${s[0]}" ${isDone(e,s[0])?'checked':''}>${s[2]}</label>`).join('');
  document.querySelectorAll('[data-f]').forEach(x=>{const k=x.dataset.f;if(x!==document.activeElement&&!tim[id+k]&&x.value!==String(e[k]??''))x.value=e[k]??''})}
-async function versions(id){try{const s=await db.collection('history').where('ep','==',id).get();const H=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.at-a.at).slice(0,20);const box=$('vl');if(!box)return;box.innerHTML=H.length?'':'No earlier versions yet.';H.forEach(h=>{const d=document.createElement('div');d.className='ver';d.innerHTML=`<p class="mute">${esc(FIELDS[h.field]||h.field)}, before ${h.by=='ai'?'the assistant':'you'} changed it, ${esc(new Date(h.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>${esc(h.old)}<br>`;const b=document.createElement('button');b.textContent='Restore this';b.style.marginTop='8px';b.onclick=()=>{keep(id,h.field,eps[id][h.field],'you');patch(id,{[h.field]:h.old});toast('Restored');versions(id)};d.append(b);box.append(d)})}catch{if($('vl'))$('vl').textContent='Could not load earlier versions.'}}
+async function versions(id){try{const s=await db.collection('history').where('ep','==',id).get();const H=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.at-a.at).slice(0,20);const box=$('vl');if(!box)return;box.innerHTML=H.length?'':'No earlier versions yet.';H.forEach(h=>{const d=document.createElement('div');d.className='ver';d.innerHTML=`<p class="mute">${esc(FIELDS[h.field]||h.field)}, ${h.by=='sync'?'replaced by a change on another device':`before ${h.by=='ai'?'the assistant':'you'} changed it`}, ${esc(new Date(h.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>${esc(h.old)}<br>`;const b=document.createElement('button');b.textContent='Restore this';b.style.marginTop='8px';b.onclick=()=>{keep(id,h.field,eps[id][h.field],'you');patch(id,{[h.field]:h.old});toast('Restored');versions(id)};d.append(b);box.append(d)})}catch{if($('vl'))$('vl').textContent='Could not load earlier versions.'}}
 
 /* events */
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch{toast('Copying was blocked. Select the text instead.')}}
@@ -315,7 +338,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
   if(a=='reword')swap(i,{[hk]:fill(l,e,turn[i+hk]=(turn[i+hk]??-1)+1)},'Hook replaced');
   if(a=='use'||a=='outline'){const h=(e[hk]||'').trim();if(!h)toast('Write this hook first, or tap Use template.');else if(a=='use')swap(i,{[sk]:reopen(e[sk],h),pase:l},'Script now opens with this hook');else swap(i,{[sk]:tpl(l,lk('script')).replace('{hook}',()=>h),pase:l},'Script replaced with the outline')}}
  if(a=='resettpl'&&confirm('Put back the original templates? Your changes to them will be lost.')){delete localStorage['studio:templates'];$('main').innerHTML=templates()}
- if(a=='backup')backup();if(a=='load')pickFile();
+ if(a=='signout')signOut();if(a=='backup')backup();if(a=='load')pickFile();
  if(a=='open')location.hash='ep-'+id;if(a=='tele')tele(id);
  if(a=='add'){location.hash='ep-'+addEp()}
  if(a=='mon'){month.setMonth(month.getMonth()+ +n);refresh()}
@@ -326,16 +349,21 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(
 });
 const flush=(id,k,v)=>{clearTimeout(tim[id+k]?.t);delete tim[id+k];if(eps[id]&&eps[id][k]!==v)patch(id,{[k]:v})};
 const cur=()=>view().startsWith('ep-')?view().slice(3):null;
-$('main').addEventListener('focusin',e=>{const k=e.target.dataset.f;if(k&&cur())orig[k]=eps[cur()]?.[k]});
-$('main').addEventListener('input',e=>{const x=e.target,id=cur();if(x.id=='sp')localStorage['studio:pass']=x.value.trim();if(x.id=='sb')localStorage['studio:brief']=x.value;if(x.dataset.tp)localStorage['studio:templates']=JSON.stringify({...mine(),[x.dataset.tp]:x.value});if(x.dataset.f&&id){const k=x.dataset.f,v=x.value;if(k==lk('script'))$('dur').textContent='Reading time '+dur(v)+'. Changes save as you type.';clearTimeout(tim[id+k]?.t);const go=()=>flush(id,k,v);tim[id+k]={t:setTimeout(go,700),now:go}}});
-$('main').addEventListener('change',e=>{const x=e.target,id=cur();
+/* The episode the fields on screen belong to, which lags behind the address while moving between episodes. */
+const onScreen=()=>shown.startsWith('ep-')?shown.slice(3):null;
+$('main').addEventListener('focusin',e=>{const k=e.target.dataset.f;if(k&&onScreen())orig[k]=eps[onScreen()]?.[k]});
+$('main').addEventListener('input',e=>{const x=e.target,id=onScreen();if(x.id=='sb')localStorage['studio:brief']=x.value;if(x.dataset.tp)localStorage['studio:templates']=JSON.stringify({...mine(),[x.dataset.tp]:x.value});if(x.dataset.f&&id){const k=x.dataset.f,v=x.value;if(k==lk('script'))$('dur').textContent='Reading time '+dur(v)+'. Changes save as you type.';clearTimeout(tim[id+k]?.t);const go=()=>flush(id,k,v);tim[id+k]={t:setTimeout(go,700),now:go}}});
+$('main').addEventListener('change',e=>{const x=e.target,id=onScreen();
  if(x.dataset.f&&id){const k=x.dataset.f;if(BIG.includes(k)&&orig[k]!==x.value)keep(id,k,orig[k],'you');orig[k]=x.value;flush(id,k,x.value)}
  if(x.dataset.s)setStep(id,x.dataset.s,x.checked);if(x.id=='ns')patch(id,{noScreen:x.checked});
  if(x.dataset.t){tasks[x.dataset.t].done=x.checked;quiet(write('tasks/'+x.dataset.t,'update',{done:x.checked}));refresh()}
  if(x.dataset.r){const v=x.value===''?null:Math.max(0,+x.value||0),i=x.dataset.r;patch(i,{[x.dataset.k]:v})}});
-$('main').addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='uf')unlock($('uc').value);if(e.target.id=='addt'){newTask($('tt').value.trim(),$('td').value);e.target.reset();$('tt').focus()}});
+$('main').addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='uf')unlock($('uc').value);if(e.target.id=='si')signIn();if(e.target.id=='addt'){newTask($('tt').value.trim(),$('td').value);e.target.reset();$('tt').focus()}});
 function newTask(text,due){if(!text)return;const id=uid('t'),d={text,due:okDate(due)?due:'',done:false};tasks[id]={...d,id};quiet(write('tasks/'+id,'set',d));refresh();return id}
-addEventListener('hashchange',()=>{$('app').classList.remove('chat');refresh()});
+addEventListener('hashchange',()=>{
+ /* Save the field being left first, or going back mid-sentence would write it into the episode being opened. */
+ if($('main').contains(document.activeElement))document.activeElement.blur();
+ $('app').classList.remove('chat');refresh()});
 
 /* teleprompter: a page of its own, on the same storage. It reads the episode
    itself, writes script edits back, and can mark the episode filmed. */
@@ -418,7 +446,7 @@ $('ask').onclick=()=>{$('app').classList.add('chat');$('ci').focus()};$('cx').on
 const sub=(name,get,set,then)=>db.collection(name).onSnapshot(s=>{const now={};s.docs.forEach(d=>{now[d.id]=pend[name+'/'+d.id]&&get()[d.id]?get()[d.id]:{...d.data(),id:d.id}});for(const i in get())if(!now[i]&&pend[name+'/'+i])now[i]=get()[i];for(const i in now)if(!get()[i]&&pend[name+'/'+i])delete now[i];set(now);then()});
 db=local;chips();drawLog();
 sub('tasks',()=>tasks,v=>tasks=v,refresh);sub('chat',()=>msgs,v=>msgs=v,()=>{if(!live)drawLog()});
-sub('episodes',()=>eps,v=>eps=v,()=>{if(!loaded){loaded=true;$('save').textContent='Saved'}refresh()});
+sub('episodes',()=>eps,v=>eps=v,()=>{if(!loaded){loaded=true;$('save').textContent=saved()}refresh()});
 navigator.storage?.persist?.().catch(()=>{});
 }
 </script>
