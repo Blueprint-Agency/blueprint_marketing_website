@@ -202,6 +202,36 @@ html:has(.hp) {
   color: #fff;
 }
 
+/* ---------- dots ---------- */
+/* A canvas over words or drawings that are already there (dots.ts). */
+.hp .hp-live {
+  position: relative;
+}
+.hp-live canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hp-hero h1 .from,
+.hp-hero h1 .to {
+  white-space: nowrap;
+}
+.hp-hero h1 .to {
+  transition: color 0.45s;
+}
+.hp-hero h1[data-dots] .from {
+  color: transparent;
+}
+.hp-hero h1[data-dots="run"] .to {
+  color: rgb(29 74 148 / 0.16);
+}
+article[data-dots] .hp-dots:last-of-type,
+.hp-fig[data-dots] {
+  visibility: hidden;
+}
+
 /* ---------- bar ---------- */
 .hp-bar {
   position: sticky;
@@ -681,6 +711,23 @@ html:has(.hp) {
   margin-top: 8px;
 }
 
+.hp .hp-steps > li {
+  padding-top: 0;
+  border-top: 0;
+}
+.hp-fig {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin-bottom: 20px;
+  fill: none;
+}
+.hp .hp-steps > .hp-over {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 /* ---------- questions ---------- */
 .hp-faq {
   display: grid;
@@ -727,8 +774,39 @@ html:has(.hp) {
 
 /* ---------- close and foot ---------- */
 .hp-close {
+  position: relative;
+  overflow: hidden;
   background: var(--blue);
   color: #fff;
+}
+.hp-close > .hp-wrap {
+  position: relative;
+}
+.hp-crowd {
+  position: absolute;
+  inset: 0 0 0 62%;
+}
+.hp-crowd canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 50%);
+  mask-image: linear-gradient(90deg, transparent, #000 50%);
+}
+.hp-crowd button {
+  position: absolute;
+  z-index: 1;
+  right: var(--side);
+  bottom: 24px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--blue);
 }
 .hp-close h2 {
   font-size: clamp(38px, 5vw, 76px);
@@ -772,15 +850,24 @@ html:has(.hp) {
   gap: 40px;
   font-size: 16px;
 }
-.hp-foot-name {
-  font-size: 25px;
+/* The name fills the width; Name.tsx redraws it in dots. */
+.hp .hp-foot-name {
+  container-type: inline-size;
+  margin-bottom: clamp(36px, 5vw, 72px);
   font-weight: 600;
   font-stretch: 118%;
-  letter-spacing: -0.02em;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
 }
-.hp .hp-foot-name + .soft {
+.hp-foot-name span {
+  font-size: 20cqw;
+}
+.hp-foot-name[data-dots] span {
+  color: transparent;
+}
+.hp-foot-grid .soft {
   max-width: 22em;
-  margin-top: 14px;
 }
 .hp .hp-foot-head {
   margin-bottom: 10px;
@@ -843,6 +930,19 @@ html:has(.hp) {
   .hp .hp-four,
   .hp-picks {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .hp-crowd {
+    inset: auto 0 0;
+    height: 300px;
+  }
+  .hp-crowd canvas {
+    -webkit-mask-image: linear-gradient(transparent, #000 50%);
+    mask-image: linear-gradient(transparent, #000 50%);
+  }
+  .hp-close > .hp-wrap {
+    padding-bottom: 290px;
   }
 }
 @media (max-width: 680px) {

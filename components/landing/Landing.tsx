@@ -9,24 +9,29 @@ import {
   ENGINES,
   QUESTIONS,
   SPENT_AND_BACK,
-  STEPS,
   TURN_INTO_BOOKINGS,
   WALL,
   WHO,
 } from "@/lib/landing";
 import { SITE, WA } from "@/lib/site";
+import Crowd from "./Crowd";
+import Headline from "./Headline";
 import HeroDemo from "./HeroDemo";
+import Money from "./Money";
+import Name from "./Name";
 import OldLinks from "./OldLinks";
 import Rebuilds from "./Rebuilds";
 import Reports from "./Reports";
+import Steps from "./Steps";
 import "./landing.css";
 
 /**
  * The home page: it sells. The brand film that used to be here is /our-brand.
  * Design notes in DESIGN.landing.md, words and figures in lib/landing.ts.
  *
- * Every word is in the server's HTML. Only the hero example, the reports and
- * the rebuilds run in the browser, and those only choose what shows.
+ * Every word is in the server's HTML. The hero example, the reports and the
+ * rebuilds run in the browser to choose what shows; the dots (dots.ts) move what
+ * is already there.
  */
 
 const ringgit = (n: number) => `RM${n.toLocaleString("en-MY")}`;
@@ -100,7 +105,7 @@ export default function Landing() {
       <main id="main">
         <section id="top" className="hp-wrap hp-hero">
           <div>
-            <h1>We turn traffic into revenue for Malaysian businesses</h1>
+            <Headline />
             <p className="hp-lead">
               {DEFINITION} We run your SEO and ads, and build the website, booking and WhatsApp systems behind them.
             </p>
@@ -141,7 +146,7 @@ export default function Landing() {
             </div>
             <div className="hp-two">
               {SPENT_AND_BACK.map((c) => (
-                <article key={c.who}>
+                <Money key={c.who} spent={Math.round(c.spent / DOT)} back={Math.round(c.back / DOT)}>
                   <h3 className="hp-h3">{c.who}</h3>
                   <p className="soft">{c.when}</p>
                   <p className="soft gap">{c.channel} spend</p>
@@ -150,7 +155,7 @@ export default function Landing() {
                   <p className="soft gap">Revenue</p>
                   <p className="hp-money big">{ringgit(c.back)}</p>
                   <Dots amount={c.back} colour="#5C8DE8" />
-                </article>
+                </Money>
               ))}
             </div>
             <div className="hp-two hp-more">
@@ -230,16 +235,7 @@ export default function Landing() {
         <section className="hp-pale">
           <div className="hp-wrap hp-band">
             <h2 className="hp-h2 blue">How we work</h2>
-            <ol className="hp-four hp-steps">
-              {STEPS.map(([title, body], i) => (
-                <li key={title}>
-                  <h3 className="hp-h3">
-                    {i + 1}. {title}
-                  </h3>
-                  <p>{body}</p>
-                </li>
-              ))}
-            </ol>
+            <Steps />
           </div>
         </section>
 
@@ -267,6 +263,7 @@ export default function Landing() {
         </section>
 
         <section id="contact" className="hp-close">
+          <Crowd />
           <div className="hp-wrap hp-band">
             <h2>Tell us about your business</h2>
             <div className="hp-actions">
@@ -283,9 +280,9 @@ export default function Landing() {
 
       <footer className="hp-night hp-foot">
         <div className="hp-wrap">
+          <Name />
           <div className="hp-foot-grid">
             <div>
-              <p className="hp-foot-name">Blueprint</p>
               <p className="soft">
                 Digital marketing agency in Malaysia
               </p>

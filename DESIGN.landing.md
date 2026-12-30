@@ -15,6 +15,16 @@ mean four sources and nothing else: Google SEO `#1D4A94`, Google Ads `#CF4019`,
 Meta Ads `#7B4BC2`, WhatsApp `#0E7A5A`. The dots carry over: streams of customers
 in the hero, money in the results (`#EE6A3C` spent, `#5C8DE8` came back).
 
+**Dots.** One dot is one customer, or their money, and it always changes into the
+next thing. Headline: "traffic" is people in the source colours, and they fill
+"revenue". Results: each orange dot of ad spend splits into the blue dots it brought
+back. How we work: the same dots are a message, the plan, the building, then a real
+client's year in Search Console. Close: the filmed crowd, then the name. Each plays
+once and rests; only the crowd keeps walking, and it has a pause button. Services,
+Google's reports and the rebuilds stay plain, because there the real thing is the
+proof. The words and drawings are in the HTML first, so nothing is lost without
+script or with reduced motion.
+
 **Rules.** Industry, never the client's name. No starting price. No agency-wide
 totals. Every button opens WhatsApp. Before adding a logo or a rebuild, check it
 does not give away who is behind a result.
@@ -29,4 +39,5 @@ Malaysia". That sentence is the same in the hero, the questions, the description
 and the structured data (`app/page.tsx`). "SEO Malaysia" belongs to the SEO page.
 
 **Files.** Words and figures `lib/landing.ts`, markup and styles
-`components/landing/`, images `public/landing/`.
+`components/landing/` (the dots start in `dots.ts`, the four drawings are
+`figures.ts`), images and the crowd `public/landing/`.
