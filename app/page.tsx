@@ -6,7 +6,7 @@ import { SITE } from "@/lib/site";
 
 const TITLE = "Digital Marketing Agency in Malaysia | Blueprint";
 const DESCRIPTION =
-  "Blueprint is a digital marketing agency in Malaysia: SEO, Google Ads and Meta Ads, plus the website, booking and WhatsApp systems that turn enquiries into bookings.";
+  "Blueprint is a digital marketing agency in Malaysia. We run SEO, Google Ads and Meta Ads, and build websites, booking systems and WhatsApp automation.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

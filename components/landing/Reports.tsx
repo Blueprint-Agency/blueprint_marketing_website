@@ -26,8 +26,7 @@ export default function Reports() {
           </a>
         ))}
         <figcaption>
-          Original Google Search Console screenshot, client name withheld. Tap it for full size. Daily figures are
-          approximate four-week averages.
+          Google Search Console, client name withheld. Daily figures are approximate four-week averages.
         </figcaption>
       </figure>
     </div>

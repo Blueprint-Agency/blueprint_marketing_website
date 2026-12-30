@@ -4,6 +4,7 @@ import MobileMenu from "@/components/v2/MobileMenu";
 import { TOGETHER } from "@/lib/home";
 import {
   BRING_IN,
+  DEFINITION,
   DOT,
   ENGINES,
   QUESTIONS,
@@ -99,10 +100,9 @@ export default function Landing() {
       <main id="main">
         <section id="top" className="hp-wrap hp-hero">
           <div>
-            <h1>The digital marketing agency in&nbsp;Malaysia that turns clicks into&nbsp;bookings.</h1>
+            <h1>We turn traffic into revenue for Malaysian businesses</h1>
             <p className="hp-lead">
-              Blueprint runs your SEO, Google Ads and Meta Ads to bring in customers from Google, AI answers and
-              Facebook. Then we build the website, booking and WhatsApp system that gets them booked.
+              {DEFINITION} We run your SEO and ads, and build the website, booking and WhatsApp systems behind them.
             </p>
             <div className="hp-actions">
               <Chat className="hp-wa" href={WA.general}>
@@ -113,17 +113,15 @@ export default function Landing() {
               </Chat>
             </div>
             <p className="hp-claim">
-              <strong>
-                {ringgit(SPENT_AND_BACK[0].spent)} in Meta Ads. {ringgit(SPENT_AND_BACK[0].back)} in revenue.
-              </strong>{" "}
-              A confinement centre we work with was fully booked in 6 months. <a href="#results">See results</a>
+              A confinement centre spent {ringgit(SPENT_AND_BACK[0].spent)} on Meta Ads and made{" "}
+              <strong>{ringgit(SPENT_AND_BACK[0].back)} in 6 months</strong>. <a href="#results">See results</a>
             </p>
           </div>
           <HeroDemo />
         </section>
 
         <section aria-labelledby="h-logos" className="hp-wrap hp-logos">
-          <h2 id="h-logos">The businesses that chose us</h2>
+          <h2 id="h-logos">Our clients</h2>
           <ul>
             {WALL.map((b) => (
               <li key={b.slug}>
@@ -136,10 +134,9 @@ export default function Landing() {
         <section id="results" className="hp-night">
           <div className="hp-wrap hp-band">
             <div className="hp-head">
-              <h2 className="hp-h2">What clients spent. What came&nbsp;back.</h2>
+              <h2 className="hp-h2">Client results</h2>
               <p>
-                We follow each enquiry through to the sale, so you see ringgit and not only clicks. Each dot is{" "}
-                {ringgit(DOT)}.
+                We track each enquiry through to the sale. Each dot is {ringgit(DOT)}.
               </p>
             </div>
             <div className="hp-two">
@@ -147,10 +144,10 @@ export default function Landing() {
                 <article key={c.who}>
                   <h3 className="hp-h3">{c.who}</h3>
                   <p className="soft">{c.when}</p>
-                  <p className="soft gap">Spent on {c.channel}</p>
+                  <p className="soft gap">{c.channel} spend</p>
                   <p className="hp-money">{ringgit(c.spent)}</p>
                   <Dots amount={c.spent} colour="#EE6A3C" rows={2} />
-                  <p className="soft gap">Revenue that came back</p>
+                  <p className="soft gap">Revenue</p>
                   <p className="hp-money big">{ringgit(c.back)}</p>
                   <Dots amount={c.back} colour="#5C8DE8" />
                 </article>
@@ -160,42 +157,31 @@ export default function Landing() {
               <article>
                 <h3 className="hp-h3">Skin clinic</h3>
                 <p className="soft">
-                  One treatment on Google Ads, from July 2026. 134 enquiries led to 19 purchases worth{" "}
-                  <strong>RM110,103</strong>.
+                  134 enquiries and <strong>RM110,103</strong> in sales from Google Ads for one treatment, since July 2026
                 </p>
               </article>
               <article>
                 <h3 className="hp-h3">Yoga studio in Singapore</h3>
                 <p className="soft">
-                  S$11,728 of Google Ads over 11 months brought 145 trial students and <strong>S$27,736</strong> in
-                  revenue.
+                  145 trial students and <strong>S$27,736</strong> in revenue from S$11,728 of Google Ads, over 11 months
                 </p>
               </article>
             </div>
             <p className="hp-small">
-              Client names are withheld. Every business is different, so these are not a promise of what yours will do.
+              Client names withheld. Results vary by business.
             </p>
           </div>
         </section>
 
         <section id="services" className="hp-wrap hp-band">
-          <div className="hp-head">
-            <h2 className="hp-h2 blue">
-              Marketing brings them&nbsp;in. <br className="hp-br" />
-              Systems keep them.
-            </h2>
-            <p>
-              Most agencies stop at the click. We also build what happens after it. Start with one service and add the
-              rest when it is working.
-            </p>
-          </div>
+          <h2 className="hp-h2 blue hp-solo">Our services</h2>
           <div className="hp-services">
             <div>
-              <h3 className="hp-h3">Bringing people in</h3>
+              <h3 className="hp-h3">Marketing</h3>
               <Rows items={BRING_IN} />
             </div>
             <div className="hp-panel">
-              <h3 className="hp-h3">Turning enquiries into bookings</h3>
+              <h3 className="hp-h3">Systems</h3>
               <Rows items={TURN_INTO_BOOKINGS} />
             </div>
           </div>
@@ -203,13 +189,7 @@ export default function Landing() {
 
         <section id="seo" className="hp-white">
           <div className="hp-wrap hp-band">
-            <div className="hp-head">
-              <h2 className="hp-h2 blue">Customers now ask AI as well as&nbsp;Google.</h2>
-              <p>
-                We prepare your website for both. The work is the same at heart: clear pages, true facts and direct
-                answers.
-              </p>
-            </div>
+            <h2 className="hp-h2 blue hp-solo">Found on Google and AI</h2>
             <div className="hp-three">
               {ENGINES.map((e) => (
                 <div key={e.name}>
@@ -220,15 +200,13 @@ export default function Landing() {
                 </div>
               ))}
             </div>
-            <h3 className="hp-h2 hp-twice">Four clients. Twice the visits from&nbsp;Google.</h3>
+            <h3 className="hp-h2 hp-twice">Twice the Google visits across four&nbsp;clients</h3>
             <p className="hp-lead">
-              Together they went from about {TOGETHER.from} visits a day to about {TOGETHER.to}. These are Google’s own
-              reports. Pick one and read it.
+              From about {TOGETHER.from} to {TOGETHER.to} visits a day, combined
             </p>
             <Reports />
             <p className="hp-honest">
-              Nobody controls Google or ChatGPT, so we don’t guarantee rankings. We report what moved every month, in
-              plain language.
+              We do not guarantee rankings. We report the numbers every month.
             </p>
           </div>
         </section>
@@ -238,28 +216,26 @@ export default function Landing() {
         </section>
 
         <section id="who" className="hp-wrap hp-band hp-line">
-          <h2 className="hp-h2 blue hp-narrow">Built for owners who run the business themselves.</h2>
-          <div className="hp-who">
-            {WHO.map((w) => (
-              <article key={w.name}>
-                <h3 className="hp-h3">{w.name}</h3>
-                <p>{w.problem}</p>
-                <p>
-                  <strong>What we build:</strong> {w.build}
-                </p>
-              </article>
+          <h2 className="hp-h2 blue">Who we help</h2>
+          <ul className="hp-four">
+            {WHO.map(([name, line]) => (
+              <li key={name}>
+                <h3 className="hp-h3">{name}</h3>
+                <p>{line}</p>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
         <section className="hp-pale">
           <div className="hp-wrap hp-band">
-            <h2 className="hp-h2 blue">What happens after you message us.</h2>
-            <ol className="hp-steps">
+            <h2 className="hp-h2 blue">How we work</h2>
+            <ol className="hp-four hp-steps">
               {STEPS.map(([title, body], i) => (
                 <li key={title}>
-                  <span aria-hidden="true">{i + 1}</span>
-                  <h3 className="hp-h3">{title}</h3>
+                  <h3 className="hp-h3">
+                    {i + 1}. {title}
+                  </h3>
                   <p>{body}</p>
                 </li>
               ))}
@@ -269,15 +245,14 @@ export default function Landing() {
 
         <section id="faq" className="hp-wrap hp-band hp-faq">
           <div>
-            <h2 className="hp-h2 blue">Questions owners ask.</h2>
-            <p>Yours is not here? Send it to us.</p>
+            <h2 className="hp-h2 blue">Common questions</h2>
             <Chat className="hp-ghost mid" href={WA.general}>
               Ask on WhatsApp
             </Chat>
           </div>
           <div>
             {QUESTIONS.map((f, i) => (
-              <details key={f.q} open={i < 2}>
+              <details key={f.q} open={i < 1}>
                 <summary>
                   <h3>{f.q}</h3>
                   <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
@@ -293,8 +268,7 @@ export default function Landing() {
 
         <section id="contact" className="hp-close">
           <div className="hp-wrap hp-band">
-            <h2>Tell us what you run. We’ll tell you what to fix first.</h2>
-            <p className="hp-lead">You get a conversation, not a pitch deck, whether or not you hire us.</p>
+            <h2>Tell us about your business</h2>
             <div className="hp-actions">
               <Chat className="hp-wa" href={WA.general}>
                 WhatsApp us
@@ -313,8 +287,7 @@ export default function Landing() {
             <div>
               <p className="hp-foot-name">Blueprint</p>
               <p className="soft">
-                A digital marketing agency for clinics, studios, product brands and local services in Malaysia and
-                Singapore.
+                Digital marketing agency in Malaysia
               </p>
             </div>
             {[

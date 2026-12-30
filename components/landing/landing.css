@@ -63,7 +63,7 @@ html:has(.hp) {
   padding-inline: var(--side);
 }
 .hp-band {
-  padding-block: clamp(72px, 8vw, 124px);
+  padding-block: clamp(64px, 7vw, 108px);
 }
 .hp .blue {
   color: var(--blue);
@@ -110,6 +110,9 @@ html:has(.hp) {
   gap: 24px 56px;
   align-items: end;
   margin-bottom: 52px;
+}
+.hp .hp-solo {
+  margin-bottom: 44px;
 }
 .hp-night .hp-head > p {
   color: #d3dae4;
@@ -273,8 +276,8 @@ html:has(.hp) {
 }
 .hp-hero h1 {
   color: var(--blue);
-  font-size: clamp(38px, 4.5vw, 66px);
-  line-height: 1.02;
+  font-size: clamp(43px, 5.35vw, 80px);
+  line-height: 0.99;
   font-weight: 500;
   font-stretch: 116%;
   letter-spacing: -0.035em;
@@ -333,12 +336,6 @@ html:has(.hp) {
   width: 11px;
   height: 11px;
   border-radius: 50%;
-}
-.hp-act {
-  margin-top: 3px;
-  color: #4a515c;
-  font-size: 15px;
-  line-height: 1.35;
 }
 .hp-flow {
   display: block;
@@ -670,45 +667,18 @@ html:has(.hp) {
   max-width: 36em;
   margin-top: 18px;
 }
-.hp-narrow {
-  max-width: 15em;
-}
-.hp-who {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 52px 72px;
-  margin-top: 52px;
-}
-.hp-who article {
-  padding-top: 26px;
-  border-top: 1px solid #b9c2cc;
-}
-.hp .hp-who p {
-  margin-top: 14px;
-}
-.hp .hp-steps {
+.hp .hp-four {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 36px;
-  margin-top: 48px;
+  margin-top: 44px;
 }
-.hp-steps span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: var(--blue);
-  color: #fff;
-  font-size: 19px;
-  font-weight: 600;
+.hp-four li {
+  padding-top: 22px;
+  border-top: 1px solid #b9c2cc;
 }
-.hp .hp-steps h3 {
-  margin-top: 20px;
-}
-.hp .hp-steps p {
-  margin-top: 10px;
+.hp .hp-four p {
+  margin-top: 8px;
 }
 
 /* ---------- questions ---------- */
@@ -718,8 +688,8 @@ html:has(.hp) {
   gap: 36px 72px;
   align-items: start;
 }
-.hp .hp-faq > div > p {
-  margin: 22px 0 24px;
+.hp-ghost.mid {
+  margin-top: 26px;
 }
 .hp-faq details {
   border-top: 1px solid #b9c2cc;
@@ -870,15 +840,12 @@ html:has(.hp) {
   .hp .hp-logos ul {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .hp .hp-steps,
+  .hp .hp-four,
   .hp-picks {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 680px) {
-  .hp-br {
-    display: none;
-  }
   .hp-hero {
     gap: 44px;
     padding-block: 38px 52px;
@@ -909,15 +876,14 @@ html:has(.hp) {
   .hp-three,
   .hp-picks,
   .hp-ba,
-  .hp-who,
-  .hp .hp-steps {
+  .hp .hp-four {
     grid-template-columns: minmax(0, 1fr);
   }
   .hp-panel {
     padding: 28px 22px 12px;
   }
-  .hp-who {
-    gap: 38px;
+  .hp .hp-four {
+    gap: 26px;
   }
   .hp-foot-grid {
     grid-template-columns: 1fr 1fr;

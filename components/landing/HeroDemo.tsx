@@ -34,7 +34,6 @@ export default function HeroDemo() {
                 <i style={{ background: s.colour }} aria-hidden="true" />
                 {s.name}
               </span>
-              <span className="hp-act">{s.act.replace("{ask}", chat.ask)}</span>
             </li>
           ))}
         </ul>
@@ -67,7 +66,7 @@ export default function HeroDemo() {
           </div>
         </div>
       </div>
-      <p className="hp-note">Example conversation, for illustration.</p>
+      <p className="hp-note">Example conversation</p>
     </div>
   );
 }

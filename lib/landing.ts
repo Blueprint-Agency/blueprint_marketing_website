@@ -7,20 +7,21 @@
  * - Results name the industry, NEVER the client (user, 2026-12-30). That covers
  *   this file, its comments and commit messages too: the repository is public.
  * - No starting price (user, 2026-12-30).
+ * - Few words, plain business English (user, 2026-12-30). One short line per item.
  */
 import { REPORTS } from "./home";
 import { BRANDS } from "./logos";
 import { SERVICES, serviceHref } from "./services";
 
 /** What Blueprint is, in one sentence. Google and AI tools quote this line, so
-    the FAQ and the structured data start from it, and the headline says the same. */
+    the hero, the FAQ and the structured data all start with it. */
 export const DEFINITION = "Blueprint is a digital marketing agency in Malaysia.";
 
 export const SOURCES = [
-  { name: "Google SEO", colour: "#1D4A94", act: "Searches “{ask}”" },
-  { name: "Google Ads", colour: "#CF4019", act: "Clicks your ad" },
-  { name: "Meta Ads", colour: "#7B4BC2", act: "Sees your video" },
-  { name: "Coming back", colour: "#0E7A5A", act: "Gets a reminder" },
+  { name: "Google SEO", colour: "#1D4A94" },
+  { name: "Google Ads", colour: "#CF4019" },
+  { name: "Meta Ads", colour: "#7B4BC2" },
+  { name: "Past customers", colour: "#0E7A5A" },
 ];
 
 /** Example conversations. The page labels them as illustrations. */
@@ -28,7 +29,6 @@ export const CHATS = [
   {
     kind: "clinic",
     who: "Your clinic",
-    ask: "acne clinic near me",
     first: "Hi, can someone look at my acne this week?",
     reply: "Hi! Yes. The doctor is free Thursday 11:00am or Saturday 2:30pm. Which suits you?",
     then: "Thursday please",
@@ -37,7 +37,6 @@ export const CHATS = [
   {
     kind: "studio",
     who: "Your studio",
-    ask: "yoga class near me",
     first: "Is there a beginner class this week?",
     reply: "Yes! Wednesday 7:00pm or Saturday 9:00am. Shall I save you a spot?",
     then: "Saturday please",
@@ -46,7 +45,6 @@ export const CHATS = [
   {
     kind: "product brand",
     who: "Your brand",
-    ask: "best cooker hood",
     first: "Which hood fits a 90cm hob?",
     reply: "Two of ours do. Would you like a quote, or to see them at the showroom?",
     then: "Showroom, Saturday",
@@ -55,7 +53,6 @@ export const CHATS = [
   {
     kind: "local service",
     who: "Your company",
-    ask: "aircon service near me",
     first: "My aircon is not cold. Can someone come tomorrow?",
     reply: "Yes. We have 10:00am or 3:00pm tomorrow. Which one works?",
     then: "3pm",
@@ -73,14 +70,14 @@ export const DOT = 5000;
 export const SPENT_AND_BACK = [
   {
     who: "Confinement centre",
-    when: "Fully booked in 6 months",
+    when: "6 months, fully booked",
     channel: "Meta Ads",
     spent: 20000,
     back: 500000,
   },
   {
     who: "Aesthetic clinic",
-    when: "14 months, September 2025 to October 2026",
+    when: "14 months to October 2026",
     channel: "Google Ads",
     spent: 145603,
     back: 512741,
@@ -95,35 +92,23 @@ const byId = (id: string, line: string) => ({
 });
 
 export const BRING_IN = [
-  byId("seo", "Show up when someone nearby searches for what you sell."),
-  byId("sem", "Reach people ready to buy, from the day it is switched on."),
-  byId("meta", "Facebook and Instagram ads that reach people before they search."),
-  byId("video", "Real footage of your place, your people and your work."),
-  byId("web-design", "A website that answers the question and asks for the booking."),
+  byId("seo", "Rank for what your customers search"),
+  byId("sem", "Reach people who are ready to buy"),
+  byId("meta", "Facebook and Instagram ads"),
+  byId("video", "Filmed at your business, with your team"),
+  byId("web-design", "Websites that bring in enquiries"),
 ];
 
 export const TURN_INTO_BOOKINGS = [
-  byId("booking", "Customers book their own slot, at any hour, with reminders that cut no-shows."),
-  byId("whatsapp", "Replies the moment someone messages, offers real slots and follows up."),
-  byId("custom", "A CRM, an app or an AI agent, for when you have outgrown spreadsheets."),
+  byId("booking", "Online booking with automatic reminders"),
+  byId("whatsapp", "Instant replies and follow-ups"),
+  byId("custom", "CRM, apps and AI agents"),
 ];
 
 export const ENGINES = [
-  {
-    name: "SEO",
-    title: "Get found on Google.",
-    body: "Search engine optimisation gets your pages shown when someone searches for what you sell. We build one page for each service and each branch.",
-  },
-  {
-    name: "AEO",
-    title: "Get quoted in Google’s AI answers.",
-    body: "Answer engine optimisation puts a plain answer at the top of each page, marked up so Google can lift it.",
-  },
-  {
-    name: "GEO",
-    title: "Get named by ChatGPT and Gemini.",
-    body: "Generative engine optimisation gives AI tools clear, checkable facts: where you are, what it costs, who it suits.",
-  },
+  { name: "SEO", title: "Search engine optimisation", body: "Getting your pages found on Google." },
+  { name: "AEO", title: "Answer engine optimisation", body: "Getting quoted in Google’s AI answers." },
+  { name: "GEO", title: "Generative engine optimisation", body: "Getting named by ChatGPT and Gemini." },
 ];
 
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -144,80 +129,64 @@ export const REBUILT = [
     name: "Persistence Chiropractic",
     before: "/landing/persistence-before.webp",
     after: "/landing/persistence-after.webp",
-    note: "A chiropractic and physiotherapy clinic in Cheras. The new site says where it is, who works there and what it treats.",
+    note: "Chiropractic and physiotherapy clinic, Cheras",
   },
   {
     name: "Vatti Malaysia",
     before: "/landing/vatti-home-before.webp",
     after: "/landing/vatti-home-after.webp",
-    note: "A kitchen appliance brand. We rebuilt the site on the same page addresses, to protect the search work already done.",
+    note: "Kitchen appliance brand",
   },
   {
     name: "Kaiteki",
     before: "/landing/kaiteki-home-before.webp",
     after: "/landing/kaiteki-home-after.webp",
-    note: "A skin and aesthetic clinic. The new site starts from the patient’s concern, not a list of treatments.",
+    note: "Skin and aesthetic clinic",
   },
 ];
 
 export const WHO = [
-  {
-    name: "Clinics and aesthetics",
-    problem: "Patients search a treatment by name and land on a competitor. The ones who do message you come in after hours.",
-    build: "A page for every treatment, a booking system, and WhatsApp replies at 11pm.",
-  },
-  {
-    name: "Studios and classes",
-    problem: "Getting the first visit is one job. Getting the tenth is another, and you have no time for the follow-up.",
-    build: "Local SEO, class booking and memberships, and reminders that bring people back.",
-  },
-  {
-    name: "Product brands",
-    problem: "Shoppers compare you with three other brands. Whoever replies first and looks most trustworthy wins.",
-    build: "Search and shopping ads, product pages built to convert, and every enquiry in one place.",
-  },
-  {
-    name: "Local and installation services",
-    problem: "People research for weeks before they commit. Leads go cold between the first enquiry and the quotation.",
-    build: "SEO for the questions they ask, quotation forms on your site, and automatic follow-up.",
-  },
+  ["Clinics", "Treatment pages, booking and after-hours replies"],
+  ["Studios", "Class booking, memberships and reminders"],
+  ["Product brands", "Search ads, shopping ads and product pages"],
+  ["Local services", "SEO, quotation forms and follow-up"],
 ];
 
 export const STEPS = [
-  ["You tell us what you run", "Send a WhatsApp message. We ask where people seem to drop off."],
-  ["We look before we sell", "We check your website, ads and enquiries, and find what pays back first."],
-  ["We build it", "The same team that recommends the work builds it."],
-  ["You see what moved", "A monthly report in plain language, matched to your bookings."],
+  ["WhatsApp us", "Tell us about your business."],
+  ["We review", "We check your website, ads and enquiries."],
+  ["We build", "The team that advises you does the work."],
+  ["We report", "You get a plain monthly report."],
 ];
 
 /** Shown on the page and repeated word for word in the structured data. */
 export const QUESTIONS = [
   {
     q: "What does Blueprint do?",
-    a: `${DEFINITION.slice(0, -1)} that also builds business systems. We run SEO, Google Ads, Meta Ads, video and web design, and we build booking systems, WhatsApp automation and custom software.`,
+    a: `${DEFINITION} We run SEO, Google Ads and Meta Ads, produce videos, and build websites, booking systems, WhatsApp automation and custom software.`,
   },
   {
     q: "How much does digital marketing cost in Malaysia?",
-    a: "It depends on what needs building and how much you want to spend on ads. We look at your business first, then give you a quote for exactly that work. If we are not right for your budget, we say so.",
+    a: "It depends on the work and your ad budget. We review your business first, then send a quote. If we are not right for your budget, we will say so.",
   },
   {
     q: "Should I start with SEO or Google Ads?",
-    a: "Start with Google Ads if you need enquiries now, because ads work as soon as they are switched on. Start SEO alongside it if you can, because it takes months to build but you don’t pay for each click.",
+    a: "Choose Google Ads if you need enquiries now. SEO takes months, but you do not pay for each click. Run both if you can.",
   },
   {
     q: "How long does SEO take to work?",
-    a: "SEO builds over months, not weeks. How many depends on where your website stands today, so we look at it before giving you a timeline.",
+    a: "Months. How many depends on your website today, so we review it before giving you a timeline.",
   },
   {
     q: "What is the difference between SEO, AEO and GEO?",
-    a: "SEO gets you found on Google. AEO gets you quoted in Google’s AI answers. GEO gets you named by AI tools such as ChatGPT and Gemini. All three need clear pages with true, checkable facts.",
+    a: "SEO gets you found on Google. AEO gets you quoted in Google’s AI answers. GEO gets you named by AI tools such as ChatGPT and Gemini.",
   },
   {
     q: "Can I hire you for just one service?",
-    a: "Yes. Many jobs start with one piece, usually SEO or WhatsApp automation, and grow once it is working.",
+    a: "Yes. Many clients start with SEO or WhatsApp automation and add more later.",
   },
   {
     q: "Do you work with small businesses?",
-    a: "Yes. Our clients are owner-run companies in Malaysia and Singapore, including clinics, product brands, a solar company and a yoga studio.",
+    a: "Yes. Our clients are owner-run companies in Malaysia and Singapore.",
   },
 ];

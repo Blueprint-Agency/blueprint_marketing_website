@@ -10,7 +10,7 @@ export default function Rebuilds() {
     <>
       <div className="hp-head">
         <h2 id="h-rebuilt" className="hp-h2 blue">
-          Websites we rebuilt.
+          Websites we rebuilt
         </h2>
         <div role="group" aria-label="Choose a website" className="hp-kinds end">
           {REBUILT.map((w, i) => (
