@@ -113,18 +113,31 @@ export const ENGINES = [
   { name: "GEO", title: "Generative engine optimisation", body: "Getting named by ChatGPT and Gemini." },
 ];
 
-const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/* Where clicks are still small, the page shows impressions instead (user,
+   2026-12-30). Search Console daily figures: the average of the first 28 days
+   and of the last 28, the same method as the clicks. */
+const IMPRESSIONS: Record<string, { from: string; to: string; total: string }> = {
+  "/home/report-3.webp": { from: "20", to: "1,100", total: "72,600" },
+  "/home/report-4.webp": { from: "215", to: "2,100", total: "122,000" },
+};
+
+const bare = (s: string) => s.replace("about ", "");
 
 /** The Search Console screenshots, shared with /our-brand. */
-export const READINGS = REPORTS.map((r) => ({
-  who: r.who!,
-  span: r.span,
-  move: `${upper(r.from)} to ${r.to.replace("about ", "")} a day`,
-  img: r.img,
-  width: r.geo.w,
-  height: r.geo.h,
-  alt: `Google Search Console report, ${r.who!.toLowerCase()}: ${r.total} clicks in total, ${r.when}`,
-}));
+export const READINGS = REPORTS.map((r) => {
+  const seen = IMPRESSIONS[r.img];
+  return {
+    who: r.who!,
+    span: r.span,
+    from: seen?.from ?? bare(r.from),
+    to: seen?.to ?? bare(r.to),
+    unit: seen ? "impressions a day" : "visits a day",
+    img: r.img,
+    width: r.geo.w,
+    height: r.geo.h,
+    alt: `Google Search Console report, ${r.who!.toLowerCase()}: ${r.total} clicks${seen ? ` and ${seen.total} impressions` : ""} in total, ${r.when}`,
+  };
+});
 
 export const REBUILT = [
   {

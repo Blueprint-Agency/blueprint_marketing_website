@@ -15,7 +15,10 @@ export default function Reports() {
             <span>
               {r.who}, {r.span}
             </span>
-            <strong>{r.move}</strong>
+            <strong>
+              From {r.from} to {r.to}
+            </strong>
+            <span>{r.unit}</span>
           </button>
         ))}
       </div>
@@ -26,7 +29,8 @@ export default function Reports() {
           </a>
         ))}
         <figcaption>
-          Google Search Console, client name withheld. Daily figures are approximate four-week averages.
+          Google Search Console, client name withheld. Daily figures are approximate four-week averages. An
+          impression is one appearance in Google’s results.
         </figcaption>
       </figure>
     </div>
