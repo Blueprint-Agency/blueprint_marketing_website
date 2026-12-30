@@ -4,7 +4,6 @@ import MobileMenu from "@/components/v2/MobileMenu";
 import { TOGETHER } from "@/lib/home";
 import {
   BRING_IN,
-  DEFINITION,
   DOT,
   ENGINES,
   QUESTIONS,
@@ -100,10 +99,10 @@ export default function Landing() {
       <main id="main">
         <section id="top" className="hp-wrap hp-hero">
           <div>
-            <h1>Get found on&nbsp;Google. Get booked on&nbsp;WhatsApp.</h1>
+            <h1>The digital marketing agency in&nbsp;Malaysia that turns clicks into&nbsp;bookings.</h1>
             <p className="hp-lead">
-              {DEFINITION} We bring customers in through SEO, Google Ads and Meta Ads, then build the website, booking
-              and WhatsApp system that turns their enquiries into bookings.
+              Blueprint runs your SEO, Google Ads and Meta Ads to bring in customers from Google, AI answers and
+              Facebook. Then we build the website, booking and WhatsApp system that gets them booked.
             </p>
             <div className="hp-actions">
               <Chat className="hp-wa" href={WA.general}>

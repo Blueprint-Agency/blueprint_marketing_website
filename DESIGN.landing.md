@@ -1,4 +1,4 @@
-# Home page: "Get found on Google. Get booked on WhatsApp."
+# Home page: "The digital marketing agency in Malaysia that turns clicks into bookings."
 
 Approved 2026-12-30. For `/` only. The brand film it replaced is `/our-brand`
 (`DESIGN.home.md`); every other page wears the Plain world (`DESIGN.v2.md`).
@@ -19,8 +19,11 @@ in the hero, money in the results (`#EE6A3C` spent, `#5C8DE8` came back).
 totals. Every button opens WhatsApp. Before adding a logo or a rebuild, check it
 does not give away who is behind a result.
 
-**For search and AI.** One plain sentence says what Blueprint is, and it is the
-same in the hero, the questions and the structured data (`app/page.tsx`). All
+**For search and AI.** The headline carries the phrase people search, "digital
+marketing agency in Malaysia". One plain sentence says what Blueprint is, and it
+is the same in the questions, the description and the structured data
+(`app/page.tsx`). "Get found on Google. Get booked on WhatsApp." was the first
+headline and stays on the share image, where people read it and search does not. All
 text is in the server's HTML. "SEO Malaysia" searches belong to the SEO page.
 
 **Files.** Words and figures `lib/landing.ts`, markup and styles

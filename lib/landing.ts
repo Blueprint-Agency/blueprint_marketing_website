@@ -13,7 +13,7 @@ import { BRANDS } from "./logos";
 import { SERVICES, serviceHref } from "./services";
 
 /** What Blueprint is, in one sentence. Google and AI tools quote this line, so
-    the hero, the FAQ and the structured data all start from it. */
+    the FAQ and the structured data start from it, and the headline says the same. */
 export const DEFINITION = "Blueprint is a digital marketing agency in Malaysia.";
 
 export const SOURCES = [
