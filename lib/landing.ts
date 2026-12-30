@@ -67,6 +67,8 @@ export const WALL = LOGOS.map((slug) => BRANDS.find((b) => b.slug === slug)!);
 /** One dot on the results charts, in ringgit. */
 export const DOT = 5000;
 
+/* Confirmed by the user, 2026-12-30: the confinement centre's RM20,000 is the
+   total for all 6 months, and these results may be shown without names. */
 export const SPENT_AND_BACK = [
   {
     who: "Confinement centre",
