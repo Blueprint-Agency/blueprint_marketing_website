@@ -79,7 +79,8 @@ Audit → Architect → Build → Scale.
 
 ## Brand Commitments
 
-- Name: **Blueprint** (legal/footer form: Blueprint Agency).
+- Name: **Blueprint**. Legal name, confirmed 2026-12-30: **Blueprint Digital Sdn Bhd**,
+  registration number 202601052115.
 - Contact on record: `askblueprintagency@gmail.com`.
 - A "B" monogram mark is in use across the existing site and loader.
 - Taglines present in code — "Your revenue, engineered." and "Grow beyond." — originate from the
@@ -122,8 +123,9 @@ study.
 - **No testimonials about Blueprint are on record.** The three quotes currently under "Real reviews.
   Real results." are paraphrased *patient* reviews of Five Clinic — evidence about the client, not
   about the agency. They must not be presented as endorsements of Blueprint.
-- Per-client outcome metrics beyond Five Clinic's structural facts (2 branches, 40+ treatment pages)
-  have not been supplied.
+- Per-client results supplied 2026-12-30 are in `lib/landing.ts`. **Publish the industry, never the
+  client's name**, in the page, the code or a commit message: this repository is public.
+- No starting price is published on the home page (user, 2026-12-30).
 
 ## Product Principles
 

@@ -1,5 +1,6 @@
 /**
- * Everything the home page says and shows that is not layout.
+ * Everything /our-brand says and shows that is not layout. It was the home page
+ * until 2026-12-30; the home page now reads lib/landing.ts, and shares REPORTS.
  *
  * The page is one story told by one set of dots: the crowd in the film is
  * scanned, coloured by where each person came from, routed into a business's
@@ -140,7 +141,7 @@ export type Report = {
   from: string;
   to: string;
   when: string;
-  /** What the client does, e.g. "a clinic group in Klang Valley". Null until confirmed. */
+  /** What the client does, e.g. "a clinic group in Klang Valley". Never the client's name. */
   who: string | null;
   /** Clicks per day at the top gridline of the screenshot's chart. */
   top: number;
@@ -159,7 +160,7 @@ export const REPORTS: Report[] = [
     from: "about 55",
     to: "about 170",
     when: "22 Dec 2025 to 21 Dec 2026",
-    who: null,
+    who: "Family clinic",
     top: 225,
     geo: { w: 2272, h: 838, base: 695, roof: 339, left: 150, right: 2125, cut: 242 },
     weeks: [
@@ -175,7 +176,7 @@ export const REPORTS: Report[] = [
     from: "about 115",
     to: "about 190",
     when: "22 Dec 2025 to 21 Dec 2026",
-    who: null,
+    who: "Aesthetic clinic",
     top: 225,
     geo: { w: 2264, h: 824, base: 691, roof: 335, left: 148, right: 2117, cut: 240 },
     weeks: [
@@ -191,7 +192,7 @@ export const REPORTS: Report[] = [
     from: "fewer than 1",
     to: "about 11",
     when: "15 Feb to 21 Dec 2026",
-    who: null,
+    who: "Travel website",
     top: 24,
     geo: { w: 2256, h: 832, base: 689, roof: 333, left: 128, right: 2111, cut: 244 },
     weeks: [
@@ -206,7 +207,7 @@ export const REPORTS: Report[] = [
     from: "about 2",
     to: "about 13",
     when: "21 Jul to 21 Dec 2026",
-    who: null,
+    who: "Wellness clinic",
     top: 30,
     geo: { w: 2248, h: 828, base: 719, roof: 327, left: 124, right: 2106, cut: 240 },
     weeks: [17, 17, 10, 13, 27, 19, 34, 30, 41, 34, 40, 57, 47, 32, 45, 37, 51, 54, 79, 70, 89, 132],

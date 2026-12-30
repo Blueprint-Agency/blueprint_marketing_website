@@ -13,7 +13,7 @@ import { Engine, type Choice } from "./engine";
 import "./home.css";
 
 /**
- * The home page: "From plan to skyline".
+ * /our-brand: "From plan to skyline". It was the home page until 2026-12-30.
  *
  * It sets the brand, not the funnel. Each service page does its own selling,
  * so there are no prices and no forms here, and few words. The dots are drawn
@@ -44,11 +44,6 @@ const BELIEFS = [
     k: 1.7,
   },
 ];
-
-/* Sections that lived on the old home page. They moved to /services, and old
-   links and bookmarks to them still have to arrive. The server never sees a
-   hash, so this cannot be a redirect in next.config.ts. */
-const MOVED = /^#(services|who|faq|fix|svc-.+)$/;
 
 const scale = (k: number) => ({ "--k": k }) as React.CSSProperties;
 const pct = (n: number) => `${n * 100}%`;
@@ -104,10 +99,6 @@ export default function Home() {
   const engine = useRef<Engine | null>(null);
 
   useEffect(() => {
-    if (MOVED.test(window.location.hash)) {
-      window.location.replace(`/services${window.location.hash}`);
-      return;
-    }
     const e = new Engine(
       {
         root: root.current!,

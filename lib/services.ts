@@ -288,7 +288,7 @@ export const WHY: { title: string; body: string }[] = [
     // day it was written — it was about how we spend, not about what we
     // claim, and keeping it here blurred both points.
     title: "We only say what we can prove",
-    body: "There is no revenue figure and no average lift anywhere on this site, because we do not have one we could honestly stand behind, and a number without a source is decoration. Results belong to each client, in that client's own numbers. Ask us about a business like yours and we will tell you exactly what we can share. And if we are not the right fit, you will hear that from us before you hear a price.",
+    body: "You will not find an average result or an agency-wide figure on this site, because we do not have one we could honestly stand behind, and a number without a source is decoration. The results we show belong to one client at a time, in that client's own numbers. Ask us about a business like yours and we will tell you exactly what we can share. And if we are not the right fit, you will hear that from us before you hear a price.",
   },
   {
     // WHAT WE DO. The position, and the one claim a competing KL agency
@@ -349,7 +349,7 @@ export const FAQ: Faq[] = [
     q: "Why do you not publish an average result?",
     a: [
       "Because we do not have an agency-wide figure we could honestly defend, and a number without a source is just decoration.",
-      "Results belong to each client and each client's own numbers, which is why our home page shows individual clients' own Google reports instead. Ask us about a business like yours in the chat and we will tell you what we are able to share.",
+      "Results belong to each client and each client's own numbers, which is why our home page shows individual clients' own figures and Google reports instead. Ask us about a business like yours in the chat and we will tell you what we are able to share.",
     ],
   },
   {

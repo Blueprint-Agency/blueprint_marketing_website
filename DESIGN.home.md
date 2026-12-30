@@ -1,6 +1,7 @@
-# Home page: "From plan to skyline"
+# /our-brand: "From plan to skyline"
 
-Approved 2026-12-23. This is the brand direction for `/` only. Every other page
+Approved 2026-12-23. The brand direction for `/our-brand`, which was the home page
+until 2026-12-30. The sales home page is in `DESIGN.landing.md`; every other page
 still wears the Plain world in `DESIGN.v2.md`; `DESIGN.md` is older than both.
 
 **Job.** Set the brand: a top-tier company that thinks before it makes. It is
@@ -35,7 +36,7 @@ when chosen. The labels the dots carry are square, so the two never mix. Links
 that leave the page are underlined with an arrow.
 
 **Not real yet** (yellow in development and on previews, never live): the
-channel mix, and what clients A to D do. All in `lib/home.ts`.
+channel mix, in `lib/home.ts`.
 
 **Files.** Words and data `lib/home.ts`, markup `components/home/Home.tsx`,
 dots `components/home/engine.ts`, assets `public/home/`.

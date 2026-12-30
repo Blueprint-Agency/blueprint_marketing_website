@@ -145,6 +145,16 @@ export default function MobileMenu() {
               <h2 className="nav-sheet-head">The rest of the site</h2>
               <ul className="nav-sheet-list">
                 <li>
+                  <Link className="nav-sheet-item" href="/#results" onClick={() => close()}>
+                    <span>Results</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link className="nav-sheet-item" href="/our-brand" onClick={() => close()}>
+                    <span>Our brand</span>
+                  </Link>
+                </li>
+                <li>
                   <Link className="nav-sheet-item" href="/services#who" onClick={() => close()}>
                     <span>Who it&rsquo;s for</span>
                   </Link>

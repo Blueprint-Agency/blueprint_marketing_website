@@ -5,7 +5,9 @@
 
 export const SITE = {
   name: "Blueprint",
-  legalName: "Blueprint Agency",
+  /** Both confirmed by the user, 2026-12-30. */
+  legalName: "Blueprint Digital Sdn Bhd",
+  registration: "202601052115",
   /**
    * CONFIRMED 2026-08-17. The site serves from this address on Vercel, so
    * it is no longer a guess.

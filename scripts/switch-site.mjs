@@ -36,7 +36,11 @@ const left = git("log", "-1", "--format=%H", `--grep=^Site-left: ${want}$`);
 const from = left ? `${left}^` : `site-${want}`;
 
 // Everything that belongs to one version or the other, including files added to it since.
-const own = ["components/home", "public/home"];
+const own = [
+  "components/home", "public/home",
+  // The sales home page and /our-brand, added on top of the skyline version.
+  "components/landing", "public/landing", "lib/landing.ts", "lib/fonts.ts", "app/our-brand",
+];
 const paths = new Set(lines(git("diff", "--name-only", "--no-renames", "site-original", "site-skyline")));
 for (const ref of ["HEAD", from]) for (const p of lines(git("ls-tree", "-r", "--name-only", ref, "--", ...own))) paths.add(p);
 

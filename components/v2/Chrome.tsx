@@ -157,13 +157,18 @@ export function Footer() {
                   FAQ
                 </a>
               </li>
+              <li>
+                <Link className="foot-link" href="/our-brand">
+                  Our brand
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
 
         <div className="foot-base">
           <span className="small">
-            © {new Date().getFullYear()} {SITE.legalName}
+            © {new Date().getFullYear()} {SITE.legalName} ({SITE.registration})
           </span>
         </div>
       </div>
