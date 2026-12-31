@@ -1,7 +1,7 @@
 # Home page: "We turn traffic into revenue for Malaysian businesses"
 
 Approved 2026-12-30. For `/`, and from 2026-12-31 the pattern for service pages
-(on a branch, awaiting approval). The brand film it replaced is `/our-brand`
+(approved the same day). The brand film it replaced is `/our-brand`
 (`DESIGN.home.md`); every other page wears the Plain world (`DESIGN.v2.md`).
 
 **Job.** Sell. An owner should know in one screen what Blueprint does, see proof
