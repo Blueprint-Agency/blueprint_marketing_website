@@ -1,511 +1,215 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import type { Viewport } from "next";
 import Image from "next/image";
-import { CTASection } from "@/components/ui/hero-dithering-card";
-import { Nav, Footer } from "@/components/v2/Chrome";
-import Diagnostic from "@/components/v2/Diagnostic";
-import ProcessLoop from "@/components/v2/ProcessLoop";
-import ServiceTabs from "@/components/v2/ServiceTabs";
-import Testimonials from "@/components/v2/Testimonials";
-import { CLIENTS, clientBySlug } from "@/lib/clients";
-import { BRANDS, HAS_REAL_LOGOS } from "@/lib/logos";
-import { MOCK_LOGO_TINTS, PREVIEW_DATA } from "@/lib/preview";
-import { SEGMENTS } from "@/lib/segments";
-import { FAQ, SERVICES, WHY } from "@/lib/services";
-import { TESTIMONIALS } from "@/lib/testimonials";
+import Link from "next/link";
+import Finder, { type Problem } from "@/components/landing/Finder";
+import Headline from "@/components/landing/Headline";
+import Quiz from "@/components/v2/Diagnostic";
+import { Close, Hero, Page, Points, Questions } from "@/components/landing/Service";
+import { Chat, Rows } from "@/components/landing/Shell";
+import { TOGETHER } from "@/lib/home";
+import { BRING_IN, DEFINITION, SPENT_AND_BACK, TURN_INTO_BOOKINGS, WALL, WHO } from "@/lib/landing";
+import { serviceMetadata, type ServicePage } from "@/lib/service-page";
+import { serviceHref } from "@/lib/services";
 import { SITE, WA } from "@/lib/site";
 
-const STEPS = [
-  [
-    "Audit",
-    "We look at what you have and find where the customers are actually going missing. Usually it is not where you think.",
-  ],
-  [
-    "Architect",
-    "We plan the marketing and the systems together, as one thing, because separately they leak.",
-  ],
-  [
-    "Build",
-    "We build it: the pages, the campaigns, the booking, the automation, the follow up.",
-  ],
-  [
-    "Scale",
-    "Once it works, we spend more where it works and cut what does not.",
-  ],
-  /* `as const` so each entry types as a [name, body] pair rather than a
-     string[] of unknown length — ProcessLoop destructures it. */
-] as const;
-
-function Chop({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <a className="btn btn-act" href={href} target="_blank" rel="noopener noreferrer">
-      {children}
-    </a>
-  );
-}
-
-/* The logo wall, as a single self-scrolling line (2026-07-28).
-   Was a 6-column grid. See lib/logos.ts for the files themselves.
-
-   The track holds the brand list TWICE and slides exactly -50%, so the
-   moment the first copy leaves the frame the second is sitting precisely
-   where it began and the loop has no seam. The second copy is decoration:
-   aria-hidden so a screen reader is not read ten logos twice, and
-   tabIndex -1 so the duplicate links stay out of the tab order. */
-function LogoRun({ duplicate = false }: { duplicate?: boolean }) {
-  return (
-    <>
-      {BRANDS.map((b) => {
-        const mark = (
-          <>
-            {b.logo ? (
-              /* 480x160 is the real pixel size of every file in /public/logos,
-                 so next/image reserves the right box and the intrinsic ratio
-                 is never guessed. The CSS caps the rendered height; these
-                 numbers exist to prevent layout shift, not to size it. */
-              <Image
-                src={b.logo}
-                alt={b.name}
-                width={480}
-                height={160}
-                style={b.scale ? { transform: `scale(${b.scale})` } : undefined}
-              />
-            ) : PREVIEW_DATA && !HAS_REAL_LOGOS ? (
-              /* Neutral placeholder tile — deliberately NOT an imitation of
-                 this company's real mark. Shows weight and rhythm only.
-
-                 Suppressed once ANY real logo exists. The tile is a coloured
-                 monogram, so on a wall of desaturated real marks it became
-                 the brightest cell on the row — pulling the eye to the one
-                 client whose logo is missing. A plain wordmark sits quietly
-                 among them instead. */
-              <span className="logo-mock">
-                <span
-                  className="logo-mock-tile"
-                  style={{ background: MOCK_LOGO_TINTS[b.slug] ?? "#1e4fe0" }}
-                  aria-hidden="true"
-                >
-                  {b.name.charAt(0)}
-                </span>
-                <span className="logo-word">{b.name}</span>
-              </span>
-            ) : (
-              <span className="logo-word">{b.name}</span>
-            )}
-          </>
-        );
-
-        /* A cell without a confirmed URL is not a link. Wrapping it in an
-           <a> with no href would put a focusable, clickable-looking element
-           in the tab order that goes nowhere — worse than an honest static
-           cell. The two states look identical; only one responds. */
-        return (
-          <li key={`${duplicate ? "dup" : "run"}-${b.slug}`} aria-hidden={duplicate}>
-            {b.href ? (
-              <a
-                className="logo-cell"
-                href={b.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`${b.name}, opens their site`}
-                tabIndex={duplicate ? -1 : undefined}
-              >
-                {mark}
-              </a>
-            ) : (
-              <span className="logo-cell logo-cell-static">{mark}</span>
-            )}
-          </li>
-        );
-      })}
-    </>
-  );
-}
-
-function LogoWall() {
-  return (
-    /* The viewport. Overflow is clipped here and the edges are masked, so
-       marks dissolve rather than being guillotined at the frame. */
-    <div className="logo-marquee">
-      <ul className="logo-track">
-        <LogoRun />
-        <LogoRun duplicate />
-      </ul>
-    </div>
-  );
-}
-
 /**
- * Was the home page until 2026-12. The new home page sets the brand in a few
- * words and does not sell; everything that explains the offer came here whole,
- * with the same section ids, so nothing a reader or Google relied on was lost.
- * The services themselves moved up to first, because that is what the page is.
+ * Every service on one page, and the quiz that says which to start with
+ * (lib/diagnostic.ts). Clients appear only in the logo strip the home page also
+ * shows: naming who bought what here would give away who is behind the results.
  */
-export const metadata: Metadata = {
-  title: "Services",
+
+/* "digital marketing agency malaysia" 720 searches a month belongs to the home
+   page; "digital marketing services malaysia" 110 to this one (Ubersuggest,
+   December 2026). */
+const PAGE: ServicePage = {
+  path: "/services",
+  name: "Digital marketing services",
+  type: "Digital marketing",
+  title: "Digital Marketing Services in Malaysia | Blueprint",
   description:
-    "Blueprint runs the marketing that brings customers to local businesses, and builds the booking, CRM and WhatsApp systems that catch them when they arrive.",
-  alternates: { canonical: "/services" },
-  openGraph: {
-    title: "Services · Blueprint",
-    description:
-      "Marketing that brings people in, and the systems that stop you losing them once they arrive. For local businesses.",
-    url: "/services",
-    type: "website",
-    images: ["/opengraph-image.jpg"],
-  },
+    "SEO, Google Ads, Meta Ads, video and web design, with booking, WhatsApp and CRM systems. Take a 7-question quiz to find where to start.",
+  definition: DEFINITION,
+  questions: [
+    {
+      q: "What services does Blueprint offer?",
+      a: `${DEFINITION} We run SEO, Google Ads and Meta Ads, produce videos, and build websites, booking systems, WhatsApp automation and custom software.`,
+    },
+    {
+      q: "Can I hire you for just one service?",
+      a: "Yes. Many clients start with SEO or WhatsApp automation and add more later.",
+    },
+    {
+      q: "How much do your services cost?",
+      a: "It depends on the work and your ad budget. Tell us about your business and we will send a quote. If we are not right for your budget, we will say so.",
+    },
+    {
+      q: "How soon will I see results?",
+      a: "Google Ads and WhatsApp automation work soon after we switch them on. SEO takes months.",
+    },
+    {
+      q: "Do you only work with big companies?",
+      a: "No. Our clients are owner-run companies in Malaysia and Singapore.",
+    },
+    {
+      q: "Do you publish an average result?",
+      a: "No. Every business is different, so we show actual client figures.",
+      more: ["See results", "/#results"],
+    },
+    {
+      q: "What happens after I message you?",
+      a: "We ask what your business does and where customers drop off. Then we tell you what we would look at first.",
+    },
+  ],
 };
 
+export const metadata = serviceMetadata(PAGE);
+export const viewport: Viewport = { themeColor: "#EEF1F3", colorScheme: "light" };
+
+const all = [...BRING_IN, ...TURN_INTO_BOOKINGS];
+const start = (id: string): [string, string, string] => {
+  const s = all.find((x) => x.id === id)!;
+  return [s.name, s.line, s.href];
+};
+const PROBLEMS: Problem[] = [
+  {
+    says: "Not enough people find us",
+    why: "Start where people are already searching.",
+    start: [start("seo"), start("sem")],
+  },
+  {
+    says: "Visitors leave without asking",
+    why: "Fix the page before you pay for more visitors.",
+    start: [start("web-design"), start("video")],
+  },
+  {
+    says: "We reply too slowly",
+    why: "Let customers get an answer and a time straight away.",
+    start: [start("whatsapp"), start("booking")],
+  },
+  {
+    says: "Enquiries go quiet",
+    why: "Keep every enquiry in one place, with a follow-up.",
+    start: [start("custom"), start("whatsapp")],
+  },
+  {
+    says: "Admin takes all our time",
+    why: "Hand the repeated work to a system.",
+    start: [start("custom"), start("booking")],
+  },
+];
+
+const rm = (n: number) => `RM${n.toLocaleString("en-MY")}`;
+const [CENTRE, CLINIC] = SPENT_AND_BACK;
+const PROOF = [
+  [rm(CENTRE.back), `in 6 months from ${rm(CENTRE.spent)} of Meta Ads`, CENTRE.who, serviceHref("meta"), "See Meta Ads"],
+  [rm(CLINIC.back), `in 14 months from ${rm(CLINIC.spent)} of Google Ads`, CLINIC.who, serviceHref("sem"), "See Google Ads"],
+  [`${TOGETHER.to} a day`, `Google visits, up from about ${TOGETHER.from}`, "Four clients combined", serviceHref("seo"), "See Google SEO"],
+];
+
 export default function ServicesPage() {
-  const flagship = CLIENTS[0];
-  const attract = SERVICES.filter((s) => s.group === "attract");
-  const build = SERVICES.filter((s) => s.group === "build");
-
-  /* Real quotes only. The mock set was rendering here behind PREVIEW_DATA so
-     the slider could be judged with content in it; the user turned that off on
-     2026-08-06 because no client has agreed to be quoted yet. MOCK_TESTIMONIALS
-     stays in lib/preview.ts, unimported — nothing on the page can reach it now.
-     Put real quotes in lib/testimonials.ts and this section comes back on its
-     own. */
-  const quotes = TESTIMONIALS;
-
   return (
-    <>
-      <Nav />
+    <Page page={PAGE}>
+      <Hero
+        headline={<Headline before="Marketing and systems that turn" from="strangers" between="into" to="customers" />}
+        lead={`${DEFINITION} Choose one service, or let us run everything.`}
+        actions={
+          <>
+            <Chat className="hp-wa" href={WA.general}>
+              WhatsApp us
+            </Chat>
+            <a className="hp-ghost" href="#fix">
+              Take the 7-question quiz
+            </a>
+          </>
+        }
+      >
+        <Finder problems={PROBLEMS} />
+      </Hero>
 
-      <main id="main">
-        {/* ---------------- services ---------------- */}
-        <section className="band" id="services">
-          <div className="shell">
-            {/* The old home page's own headline, kept as this page's h1. */}
-            <h1 className="h1" style={{ maxWidth: "16ch" }}>
-              We get local businesses <em>more customers</em>.
-            </h1>
-            <p className="prose" style={{ marginTop: 22 }}>
-              What we can help you with. No buzzwords, and nothing on this list that we do not actually build.
-              Start with one, or let us run the whole thing.
-            </p>
-
-            <ServiceTabs
-              groupId="attract"
-              eyebrow="Bringing people in"
-              services={attract}
-            />
-            <ServiceTabs
-              groupId="build"
-              eyebrow="Keeping them once they arrive"
-              services={build}
-            />
-
-            <p className="small svt-note">
-              The screens beside each service are illustrations of the work,
-              drawn here. They are not screenshots of a client account, and not a
-              claimed result.
-            </p>
-
-            {/* The two services with pages of their own, because they are the
-                two whose proof is a thing you look at rather than a paragraph:
-                a film you press play on, and a website you can open. Sits
-                under the tabs rather than inside a panel: ServiceTabs renders
-                every panel into the document, and a link that only exists for
-                two of them belongs outside the set.
-
-                Both are named by what the reader gets to see, not by the
-                service. "Web Design" is on the tab above and in the nav;
-                nobody clicks a second button that repeats a word they have
-                just read. */}
-            <div className="cta-row" style={{ marginTop: 30 }}>
-              <Link className="btn btn-line" href="/services/video-production">
-                Watch the films we make
-              </Link>
-              <Link className="btn btn-line" href="/services/web-design">
-                See a website before and after
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* ---------------- mid CTA ---------------- */}
-        <section className="midcta">
-          <div className="shell midcta-row">
+      <section id="services" className="hp-white">
+        <div className="hp-wrap hp-band">
+          <h2 className="hp-h2 blue hp-solo">Our services</h2>
+          <div className="hp-services">
             <div>
-              <h2 className="h3" style={{ fontSize: "1.5rem" }}>
-                Not sure which of these you need?
-              </h2>
-              <p className="small" style={{ marginTop: 6, maxWidth: "56ch" }}>
-                Tell us what your business does and where it feels like people
-                are dropping off. We will tell you what we would look at first.
-              </p>
+              <h3 className="hp-h3">Marketing</h3>
+              <Rows items={BRING_IN} />
             </div>
-            <Chop href={WA.audit}>Ask us on WhatsApp</Chop>
-          </div>
-        </section>
-
-        {/* ---------------- logo wall ---------------- */}
-        {/* The label stays inside the shell; the run does not. A marquee that
-            stops at the shell's 1180px would fade out against empty page
-            rather than against the edge of the screen, which reads as a
-            cropped component instead of a line that keeps going. */}
-        <section className="strip">
-          <div className="shell">
-            <p className="strip-label">
-              Trusted by clinics, product brands and studios across Malaysia and
-              Singapore
-            </p>
-          </div>
-          <LogoWall />
-        </section>
-
-        {/* The "Symptoms" qualification section was removed on 2026-07-28 at
-            the user's request. It ran between the logo strip and the
-            diagnostic, listing the problems a reader might arrive with.
-
-            The diagnostic below now does that job on its own, and arguably
-            better: it asked her to recognise herself in a list, where the
-            diagnostic has her name the problem herself.
-
-            Still on disk and unreferenced after this: components/v2/QualArt.tsx,
-            the QUALIFY array in lib/services.ts, and the .qual* rules in
-            plain.css. Left in place rather than deleted so the section can be
-            restored in one commit; delete them if it stays gone. */}
-
-        {/* ---------------- the diagnostic ----------------
-            Was "Two things cost you customers", which told the reader what
-            her problem was and then sold her the answer. She names it
-            herself now, and the reading she gets back is the version she
-            believes — because she supplied the evidence for it. It doubles
-            as the lead form: the finished questionnaire leaves as a
-            pre-written WhatsApp message. See lib/diagnostic.ts. */}
-        <section className="band band-sunk" id="fix">
-          <div className="shell">
-            <p className="eyebrow">The diagnostic</p>
-            <h2 className="h2" style={{ maxWidth: "22ch" }}>
-              Where is your business <em>losing customers</em>?
-            </h2>
-            <p className="prose" style={{ marginTop: 22 }}>
-              Seven questions, under a minute. At the end you get our honest
-              reading of where the money is going, and the three moves we
-              would make, in the order we would make them. Whether or not you
-              ever hire us.
-            </p>
-
-            <Diagnostic />
-          </div>
-        </section>
-
-        {/* ---------------- who it's for ---------------- */}
-        <section className="band" id="who">
-          <div className="shell">
-            <p className="eyebrow">Who it&rsquo;s for</p>
-            <h2 className="h2" style={{ maxWidth: "20ch" }}>
-              Find your business. <em>We&rsquo;ve built this before.</em>
-            </h2>
-            <p className="prose" style={{ marginTop: 22 }}>
-              The problem is never quite the same. A clinic loses people at 11pm;
-              a solar company loses them three weeks into a decision. What we
-              build depends on which one you are.
-            </p>
-
-            <div className="seg-grid">
-              {SEGMENTS.map((s) => {
-                const clients = s.clientSlugs
-                  .map(clientBySlug)
-                  .filter((c): c is NonNullable<typeof c> => Boolean(c));
-                return (
-                  <article className="seg" key={s.id}>
-                    <h3 className="h3">{s.title}</h3>
-                    <p className="small seg-who">{s.who}</p>
-                    <p className="seg-pain">{s.pain}</p>
-                    <ul className="seg-builds">
-                      {s.builds.map((b) => (
-                        <li key={b}>{b}</li>
-                      ))}
-                    </ul>
-                    <div className="seg-foot">
-                      <span className="small">We do this for</span>
-                      <span className="seg-clients">
-                        {clients.map((c) => (
-                          <a
-                            key={c.slug}
-                            className="seg-client"
-                            href={c.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {c.name}
-                          </a>
-                        ))}
-                      </span>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-
-            {/* Moved here 2026-08-06 from the "On results" note, which was
-                removed with the testimonial band. It was the only link on
-                this page into the one written-up case study, and deleting
-                its container would have deleted the homepage's only route to
-                the strongest real proof the site has. It reads better here
-                anyway: the heading claims "we've built this before" and this
-                is where a reader can go check. */}
-            {flagship.detail && (
-              <div style={{ marginTop: 30 }}>
-                <Link className="btn btn-line" href={`/work/${flagship.slug}`}>
-                  Read what we built for {flagship.name}
-                </Link>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* ---------------- why us ----------------
-            The ink chapter — see the CHAPTER LAYER in plain.css. It was two
-            sections sharing one ground until 2026-07-29; "Why it works" came
-            out and this is now the whole chapter, which is why the
-            `.band-ink + .band-ink` seam rule no longer has anything to do
-            here. Still the page's only dark event between the navy hero and
-            the navy close; a second one would turn a composition back into a
-            stripe pattern.
-
-            No eyebrow: the heading is already its own label, and an eyebrow
-            repeating the heading beneath it is decoration. */}
-        <section className="band band-ink">
-          <div className="shell">
-            <h2 className="h2" style={{ maxWidth: "20ch" }}>
-              Why <em>Blueprint</em>.
-            </h2>
-            <div className="why">
-              {WHY.map((w, i) => (
-                <div className="why-item" key={w.title}>
-                  <span className="why-n mono" aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <h3 className="h3">{w.title}</h3>
-                    <p className="prose" style={{ marginTop: 8 }}>
-                      {w.body}
-                    </p>
-                  </div>
-                </div>
-              ))}
+            <div className="hp-panel">
+              <h3 className="hp-h3">Systems</h3>
+              <Rows items={TURN_INTO_BOOKINGS} />
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* ---------------- testimonials ----------------
-            Was the results grid, which had nothing real in it and was
-            rendering MOCK_RESULTS behind the PREVIEW_DATA flag with a
-            "Sample data" tag on top. Removed 2026-07-29 and replaced with
-            client quotes.
+      <section id="results" className="hp-night">
+        <div className="hp-wrap hp-band">
+          <h2 className="hp-h2 hp-solo">Client results</h2>
+          <ul className="sp-proof">
+            {PROOF.map(([figure, line, who, href, more]) => (
+              <li key={who}>
+                <h3 className="soft">{who}</h3>
+                <p className="hp-money">{figure}</p>
+                <p className="soft">{line}</p>
+                <Link href={href}>{more}</Link>
+              </li>
+            ))}
+          </ul>
+          <p className="hp-small">Client names withheld. Results vary by business.</p>
+        </div>
+      </section>
 
-            The band renders only when there is something real to put in it.
-            TESTIMONIALS ships empty because PRODUCT.md records no testimonial
-            about Blueprint — see lib/testimonials.ts for what has to be true
-            before one goes in — so today nothing renders here at all.
-
-            History, so nobody re-adds either half by accident: the empty case
-            used to fall through to an "On results" note explaining why the
-            page carries no percentages and no quotes. The user removed it
-            2026-08-06, one step after the mock slider came out. The argument
-            it made is not lost — the FAQ still answers "Why do you not show
-            results and percentages?" in lib/services.ts, and the WHY list now
-            carries the same commitment as a stated value rather than as an
-            apology in the slot where proof was meant to be.
-
-            Band rhythm still holds with this gone: ink (why) -> paper (how it
-            runs) -> sunk (faq). No two neighbours share a ground. */}
-        {quotes.length > 0 && (
-          <section className="band band-sunk">
-            {/* The heading stays inside the shell; the row does not — the
-                same split the logo wall makes, for the same reason. Inside
-                .col the track was held to 780px, so it faded out against
-                empty band less than halfway across the screen. A marquee
-                has to run to the edges or it reads as a cropped component
-                rather than a line that keeps going. */}
-            <div className="shell">
-              <div className="col">
-                <h2 className="h2">
-                  In their <em>words</em>.
-                </h2>
-              </div>
-            </div>
-            {/* 26, not 34: the marquee now carries 16px of its own top
-                padding to keep the hover glow out of the clip, and that
-                padding is part of the gap the reader sees. */}
-            <div style={{ marginTop: 26 }}>
-              <Testimonials items={quotes} />
-            </div>
-          </section>
-        )}
-
-        {/* ---------------- how it runs ----------------
-            Was a stacked list until 2026-07-29; now four cards with arrows
-            between them and a return arrow closing the cycle, adopted from
-            subyect.com at the user's request. SUBYECT-TEARDOWN.md §2.8 had
-            already made the case: these four stages ARE a loop, and a list
-            is the one shape that hides it.
-
-            Laid out 2x2 on desktop so the cards snake and the fourth sits
-            under the first, which is what lets the return arrow close the
-            cycle. One row of four was tried first and read as a pipeline
-            with an end, with the return leg stranded underneath it. */}
-        <section className="band">
-          <div className="shell">
-            <div className="col">
-              <h2 className="h2">
-                How it <em>runs</em>.
-              </h2>
-              <p className="prose" style={{ marginTop: 22 }}>
-                Four stages, each one feeding the next. You are told what is
-                happening at every stage, in plain words.
-              </p>
-            </div>
+      <section id="fix" className="hp-pale">
+        <div className="hp-wrap hp-band">
+          <div className="hp-head">
+            <h2 className="hp-h2 blue">Find where you lose customers</h2>
+            <p>Seven questions, under a minute. You get what to fix first, whether you hire us or not.</p>
           </div>
-          <div className="shell">
-            <ProcessLoop steps={STEPS} />
-          </div>
-        </section>
+          <Quiz />
+        </div>
+      </section>
 
-        {/* ---------------- FAQ ---------------- */}
-        <section className="band band-sunk" id="faq">
-          <div className="shell">
-            <div className="col">
-              <h2 className="h2">
-                Questions people <em>actually</em> ask.
-              </h2>
-              <div className="faq">
-                {FAQ.map((f) => (
-                  <details className="faq-item" key={f.q}>
-                    <summary>
-                      <span>{f.q}</span>
-                      <span className="faq-mark" aria-hidden="true" />
-                    </summary>
-                    <div className="faq-a">
-                      {f.a.map((para) => (
-                        <p className="prose" key={para}>
-                          {para}
-                        </p>
-                      ))}
-                    </div>
-                  </details>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
+      <section id="who" className="hp-wrap hp-band">
+        <h2 className="hp-h2 blue hp-solo">Who we help</h2>
+        <Points across={4} items={WHO.map(([name, line]): [string, string] => [name, line])} />
+      </section>
 
-        {/* ---------------- close ----------------
-            The bookend, as an inset card. Copy unchanged; the band it used
-            to sit in is now a 48px card carrying a dithered warp field. */}
-        <CTASection
-          waHref={WA.general}
-          emailHref={`mailto:${SITE.email}`}
-          phone={SITE.whatsappDisplay}
-        />
-      </main>
+      <section aria-labelledby="h-logos" className="hp-wrap hp-logos">
+        <h2 id="h-logos">Our clients</h2>
+        <ul>
+          {WALL.map((b) => (
+            <li key={b.slug}>
+              <Image src={b.logo!} alt={b.name} width={480} height={160} sizes="180px" />
+            </li>
+          ))}
+        </ul>
+      </section>
 
-      <Footer />
-    </>
+      <section className="hp-white">
+        <div className="hp-wrap hp-band">
+          <h2 className="hp-h2 blue hp-solo">How we work with you</h2>
+          <Points
+            items={[
+              ["We show real figures", "The results on this site are our clients’ own figures."],
+              ["We build what we recommend", "The team that advises you also does the work."],
+              ["We fix the cheapest problem first", "Often it is a page or a follow-up step you already have."],
+            ]}
+          />
+        </div>
+      </section>
+
+      <Questions title="Common questions" items={PAGE.questions} href={WA.general} />
+
+      <Close title="Tell us about your business">
+        <div className="hp-actions">
+          <Chat className="hp-wa" href={WA.general}>
+            WhatsApp us
+          </Chat>
+          <Chat className="hp-number" href={WA.general}>
+            {SITE.whatsappDisplay}
+          </Chat>
+        </div>
+      </Close>
+    </Page>
   );
 }

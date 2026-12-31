@@ -49,7 +49,25 @@ Bar, footer, buttons, headings and the closing crowd come from the home page
 (`components/landing/Shell.tsx`, `landing.css`). Each service page gets its own
 headline in the same form ("SEO that turns Google searches into customers"), its
 own example on the right, its own proof, and one dot idea that means something
-there. Google SEO: a dot is a search, then a visit; four clients' first four weeks
-grow into their last. Words in `lib/seo-page.ts`, extra styles in `seo.css` (`sp-`).
+there. Frame, hero, questions and closing: `components/landing/Service.tsx`. Search and
+sharing details `lib/service-page.ts`. Extra styles: `service.css` (`sp-`). Each page
+file holds its own words, except Google SEO (`lib/seo-page.ts`, `SeoLanding.tsx`).
+
+| Page | Example (component) | What a dot is |
+|---|---|---|
+| Google SEO | Search and AI answer (`SearchDemo`) | A Google visit |
+| Google Ads | Ad and the page it opens (`AdDemo`) | RM2,000 spent or made |
+| Meta Ads | Feed ad and first message (`FeedDemo`) | RM1,000 spent or made |
+| Web Design | Four questions a page answers (`SiteDemo`) | The line from question to answer |
+| Video | A client film (`Film`) | None beyond the headline |
+| Booking | Timetable to book from (`SeatDemo`) | A place in a class |
+| WhatsApp | A chat in three languages (`LanguageDemo`) | An enquiry (`Leak`) |
+| Custom | Scattered tools into one system (`ToolsDemo`) | Work moving into the system |
+| All services | A problem and where to start (`Finder`) | None beyond the headline |
+
+Examples share one cell (`Stack` in `Kinds.tsx`), so a choice never moves the page.
+Films show the industry, never the client's name. The quiz on `/services` is still
+`components/v2/Diagnostic.tsx`, recoloured in `service.css`. Prices appear only for
+the booking system, whose plans were already public.
 
 Say visits when the proof is visits. No SEO client's revenue has been supplied.

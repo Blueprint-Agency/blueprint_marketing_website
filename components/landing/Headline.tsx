@@ -8,12 +8,12 @@ import { Brush, calm, clamp, DAY, ease, grid, loop, mask, type Mask, pen, rnd, s
  * colours, moving through the letters; they pour down and fill "revenue".
  * Then it rests. Scrolling or pointing at it gets the traffic moving again.
  *
- * On a service page the same thing happens to that page's own two words. `search`
- * is for SEO: everyone is searching (ink), and some of them find you (blue).
+ * On a service page the same thing happens to that page's own two words. `tone` is
+ * that service's colour in DAY: everyone is there (ink), and some come to you.
  */
-type Props = { before: string; from: string; between: string; to: string; after?: string; search?: boolean };
+type Props = { before: string; from: string; between: string; to: string; after?: string; tone?: number };
 
-export default function Headline({ before, from: start, between, to: end, after, search }: Props) {
+export default function Headline({ before, from: start, between, to: end, after, tone }: Props) {
   const root = useRef<HTMLHeadingElement>(null);
   const from = useRef<HTMLSpanElement>(null);
   const to = useRef<HTMLSpanElement>(null);
@@ -25,7 +25,7 @@ export default function Headline({ before, from: start, between, to: end, after,
       still = calm(),
       brush = new Brush();
     if (matchMedia("(forced-colors: active)").matches || !cv.getContext("2d")) return;
-    const who = search ? (q: number) => (q < 0.5 ? 1 : 0) : source;
+    const who = tone ? (q: number) => (q < 0.5 ? tone : 0) : source;
     let T: Mask,
       gap = 3,
       seats: [number, number][] = [],
@@ -50,7 +50,7 @@ export default function Headline({ before, from: start, between, to: end, after,
 
     /** Lanes of people. Each only shows where the word is. */
     const traffic = () => {
-      const r = gap * (search ? 0.6 : 0.5),
+      const r = gap * (tone ? 0.6 : 0.5),
         n = Math.ceil(T.w / gap);
       for (let row = 0, y = gap / 2; y < T.h; row++, y += gap) {
         const pace = 0.65 + rnd(row, 3) * 0.7,
@@ -159,7 +159,7 @@ export default function Headline({ before, from: start, between, to: end, after,
       removeEventListener("scroll", scrolled);
       delete h.dataset.dots;
     };
-  }, [search]);
+  }, [tone]);
 
   return (
     <h1 ref={root} className="hp-live">

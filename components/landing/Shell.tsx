@@ -89,3 +89,22 @@ export function Foot({ home }: { home?: boolean }) {
     </footer>
   );
 }
+
+/** Services as links, on the home page and on /services. */
+export function Rows({ items }: { items: typeof BRING_IN }) {
+  return (
+    <ul className="hp-rows">
+      {items.map((s) => (
+        <li key={s.id}>
+          <Link href={s.href}>
+            <span className="name">{s.name}</span>
+            <span>{s.line}</span>
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M3 9h12M10 4l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" />
+            </svg>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}

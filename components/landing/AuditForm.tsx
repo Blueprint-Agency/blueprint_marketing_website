@@ -5,7 +5,17 @@ import { SITE, whatsapp } from "@/lib/site";
 
 /** The address goes into the first WhatsApp message. Without script the form
     still opens WhatsApp, with the address as the message. */
-export default function AuditForm() {
+export default function AuditForm({
+  what = "a free website audit",
+  label = "Your website",
+  placeholder = "yourbusiness.com.my",
+  address = "website",
+}: {
+  what?: string;
+  label?: string;
+  placeholder?: string;
+  address?: string;
+}) {
   const [site, setSite] = useState("");
   return (
     <form
@@ -15,11 +25,11 @@ export default function AuditForm() {
       target="_blank"
       onSubmit={(e) => {
         e.preventDefault();
-        const text = `Hi Blueprint, I'd like a free website audit. My website is: ${site.trim()}`;
+        const text = `Hi Blueprint, I'd like ${what}. My ${address} is: ${site.trim()}`;
         window.open(whatsapp(text), "_blank", "noopener,noreferrer");
       }}
     >
-      <label htmlFor="audit-site">Your website</label>
+      <label htmlFor="audit-site">{label}</label>
       <div>
         <input
           id="audit-site"
@@ -29,7 +39,7 @@ export default function AuditForm() {
           autoComplete="url"
           autoCapitalize="none"
           spellCheck={false}
-          placeholder="yourbusiness.com.my"
+          placeholder={placeholder}
           value={site}
           onChange={(e) => setSite(e.target.value)}
         />
@@ -38,5 +48,17 @@ export default function AuditForm() {
         </button>
       </div>
     </form>
+  );
+}
+
+/** The line under the form, for people who would rather just message. */
+export function OrMessage({ href }: { href: string }) {
+  return (
+    <p className="sp-or">
+      Opens WhatsApp. Or message{" "}
+      <a className="hp-number" href={href} target="_blank" rel="noopener noreferrer">
+        {SITE.whatsappDisplay}
+      </a>
+    </p>
   );
 }

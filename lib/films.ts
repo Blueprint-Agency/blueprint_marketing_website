@@ -51,11 +51,15 @@ export type Film = {
   youtubeId: string;
   /** The client, named with permission. */
   client: string;
+  /** Shown instead of the client's name (user, 2026-12-30: describe the industry,
+      not the name). Left out where it is not on record. */
+  industry?: string;
   /** What kind of film it is, in plain words. Not a category label. */
   kind: string;
   /** The published title, verbatim. Used as the iframe title. */
   title: string;
-  /** 1280x720 still in /public/films (720x1280 for the verticals). */
+  /** 1280x720 still in /public/films (720x1280 for the verticals), named by
+      video id because file names are public and we show the industry only. */
   poster: string;
 };
 
@@ -88,9 +92,10 @@ export const FILMS: Film[] = [
     slug: "oriental-postnatal-centre",
     youtubeId: "3xOPvJTLbLg",
     client: "Oriental Postnatal Centre",
+    industry: "Postnatal centre",
     kind: "Tour of the centre",
     title: "Oriental Postnatal Centre House Tour",
-    poster: "/films/oriental-postnatal-centre.jpg",
+    poster: "/films/3xOPvJTLbLg.jpg",
   },
   {
     slug: "vm-pacific",
@@ -98,7 +103,7 @@ export const FILMS: Film[] = [
     client: "VM Pacific",
     kind: "Company profile film",
     title: "VM Pacific | Company Profile Video",
-    poster: "/films/vm-pacific.jpg",
+    poster: "/films/lzOI_aqTqa4.jpg",
   },
   {
     /* Named from the mark on the wall in the film's own opening frames:
@@ -108,9 +113,10 @@ export const FILMS: Film[] = [
     slug: "garden-gem",
     youtubeId: "yLw3fndskmQ",
     client: "Garden Gem Postnatal Retreat",
+    industry: "Postnatal centre",
     kind: "A customer, on camera",
     title: "Garden Gem Confinement Centre_English vTestimonial",
-    poster: "/films/garden-gem.jpg",
+    poster: "/films/yLw3fndskmQ.jpg",
   },
   {
     /* The poster is NOT this film's published thumbnail. That frame is a
@@ -128,9 +134,10 @@ export const FILMS: Film[] = [
     slug: "kaiteki-double-eyelid",
     youtubeId: "RPstMk_I4cM",
     client: "Kaiteki Clinic",
+    industry: "Aesthetic clinic",
     kind: "A treatment, on camera",
     title: "Double Eyelid Suture - Kaiteki Clinic",
-    poster: "/films/kaiteki-double-eyelid.jpg",
+    poster: "/films/RPstMk_I4cM.jpg",
   },
 ];
 
@@ -159,25 +166,28 @@ export const VERTICAL_FILMS: Film[] = [
     slug: "yoga-sadhana",
     youtubeId: "O-aoapttfb0",
     client: "Yoga Sadhana",
+    industry: "Yoga studio",
     kind: "A new studio, on opening day",
     title: "YogaSadhana_June_TaiSeng_Opening",
-    poster: "/films/yoga-sadhana.jpg",
+    poster: "/films/O-aoapttfb0.jpg",
   },
   {
     slug: "kaiteki",
     youtubeId: "NnS7mdha9_w",
     client: "Kaiteki Clinic",
+    industry: "Aesthetic clinic",
     kind: "The doctor, on acne scars",
     title: "AcneScar Doctor - Kaiteki Clinic",
-    poster: "/films/kaiteki.jpg",
+    poster: "/films/NnS7mdha9_w.jpg",
   },
   {
     slug: "oriental-postnatal-short",
     youtubeId: "S05sR4a9Ws4",
     client: "Oriental Postnatal Centre",
+    industry: "Postnatal centre",
     kind: "The house tour, sped up",
     title: "Oriental Postnatal - Sped Up House Tour",
-    poster: "/films/oriental-postnatal-short.jpg",
+    poster: "/films/S05sR4a9Ws4.jpg",
   },
   {
     /* The client is named from the published title, "Careplus_July_Kiss".
@@ -194,17 +204,19 @@ export const VERTICAL_FILMS: Film[] = [
     slug: "careplus",
     youtubeId: "ZXRuYhhUREc",
     client: "Careplus",
+    industry: "Medical clinic",
     kind: "A doctor, taking questions",
     title: "Careplus_July_Kiss",
-    poster: "/films/careplus.jpg",
+    poster: "/films/ZXRuYhhUREc.jpg",
   },
   {
     slug: "yoga-sadhana-group",
     youtubeId: "SyGvH9ygWPg",
     client: "Yoga Sadhana",
+    industry: "Yoga studio",
     kind: "A group testimonial",
     title: "YogaSadhana_June_Group_Testimonial",
-    poster: "/films/yoga-sadhana-group.jpg",
+    poster: "/films/SyGvH9ygWPg.jpg",
   },
   {
     /* The published title carries the offer itself, "RM16,888 Limited
@@ -215,8 +227,9 @@ export const VERTICAL_FILMS: Film[] = [
     slug: "oriental-promo",
     youtubeId: "gq6TM0p0Nf8",
     client: "Oriental Postnatal Centre",
+    industry: "Postnatal centre",
     kind: "An opening promotion",
     title: "Oriental RM16,888 Limited Opening Promo (Chinese)",
-    poster: "/films/oriental-promo.jpg",
+    poster: "/films/gq6TM0p0Nf8.jpg",
   },
 ];

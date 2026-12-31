@@ -7,6 +7,8 @@
  * the results shown are Google visits and the page says visits.
  */
 
+import type { Question, ServicePage } from "./service-page";
+
 /** Google and AI tools quote this line: hero, first question, structured data. */
 export const SEO_DEFINITION = "Blueprint is an SEO agency in Malaysia.";
 
@@ -90,7 +92,7 @@ export const USUAL = 3;
 
 /** Shown on the page and repeated word for word in the structured data. `more`
     is a link after the answer. */
-export const SEO_QUESTIONS: { q: string; a: string; more?: [string, string] }[] = [
+export const SEO_QUESTIONS: Question[] = [
   {
     q: "What does an SEO agency do?",
     a: `It gets your business found when people search. ${SEO_DEFINITION} We build the pages, fix the website, manage your Google Business Profile and report what it brings in.`,
@@ -122,3 +124,16 @@ export const SEO_QUESTIONS: { q: string; a: string; more?: [string, string] }[] 
     a: "Your branch details, access to your website and Google account, and one person to go through the enquiries with us each month.",
   },
 ];
+
+/* "seo malaysia" is searched about 2,400 times a month here and "seo agency
+   malaysia" about 1,300 (Ubersuggest, December 2026), so the title carries both. */
+export const SEO_PAGE: ServicePage = {
+  path: "/seo-for-local-businesses",
+  name: "Google SEO",
+  type: "Search engine optimisation",
+  title: "SEO Agency in Malaysia: Google and AI Search | Blueprint",
+  description:
+    "Blueprint is an SEO agency in Malaysia. We get your business found on Google and in AI answers, and track each enquiry through to the sale. Free website audit.",
+  definition: `${SEO_DEFINITION} It gets businesses found on Google and in AI answers.`,
+  questions: SEO_QUESTIONS,
+};
