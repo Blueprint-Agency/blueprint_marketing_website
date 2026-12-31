@@ -1,11 +1,19 @@
 import type { Viewport } from "next";
+import Kept from "@/components/landing/Kept";
+import { BudgetFlow } from "@/components/v2/AdsDiagrams";
+import AuditCta from "@/components/v2/AuditCta";
+import {
+  RevenueLadder,
+  SearchPath,
+  SeoJobArt,
+  SiteTree,
+} from "@/components/v2/SeoArt";
 import AdDemo, { type AdExample } from "@/components/landing/AdDemo";
 import AuditForm, { OrMessage } from "@/components/landing/AuditForm";
 import DotChart from "@/components/landing/DotChart";
 import Headline from "@/components/landing/Headline";
-import { Glass } from "@/components/landing/Kinds";
 import Money from "@/components/landing/Money";
-import { Close, Hero, Ladder, Page, Points, Questions } from "@/components/landing/Service";
+import { Close, Hero, Page, Questions } from "@/components/landing/Service";
 import { Chat } from "@/components/landing/Shell";
 import { SPENT_AND_BACK } from "@/lib/landing";
 import { serviceMetadata, type ServicePage } from "@/lib/service-page";
@@ -58,7 +66,10 @@ const PAGE: ServicePage = {
 };
 
 export const metadata = serviceMetadata(PAGE);
-export const viewport: Viewport = { themeColor: "#EEF1F3", colorScheme: "light" };
+export const viewport: Viewport = {
+  themeColor: "#EEF1F3",
+  colorScheme: "light",
+};
 
 /** Examples. The page labels them as such. */
 const EXAMPLES: AdExample[] = [
@@ -96,22 +107,68 @@ const EXAMPLES: AdExample[] = [
   },
 ];
 
-const SEARCHES = [
-  ["Ready to buy", "facial bangsar open now", "Most of your budget goes here"],
-  ["Comparing", "best facial bangsar", "Some budget, with a page that helps them compare"],
-  ["Only curious", "how does a facial work", "Blocked, so you never pay for it"],
-];
-
 const CLINIC = SPENT_AND_BACK[1];
 const DOT = 2000;
 const rm = (n: number) => `RM${n.toLocaleString("en-MY")}`;
 
+const JOBS: { id: string; tag: string; title: string; body: string }[] = [
+  {
+    id: "g-buy",
+    tag: "01",
+    title: "Buying the right searches",
+    body: "Search, Shopping and Performance Max campaigns built around what you actually sell. Keywords chosen for intent, and negative keywords added every week so the budget stops paying for people who were never going to book.",
+  },
+  {
+    id: "g-page",
+    tag: "02",
+    title: "A page built for the ad",
+    body: "An ad that says “facial in Bangsar, book tonight” should land on a page that says the same thing, with the price and a WhatsApp button, not on your homepage. Each campaign gets a landing page built for it.",
+  },
+  {
+    id: "g-opt",
+    tag: "03",
+    title: "Optimising against bookings",
+    body: "Every WhatsApp tap, call and form is sent back to Google as a conversion, so the account learns from leads rather than clicks. Search terms that never turn into bookings are cut, and the budget moves to the ones that do.",
+  },
+];
+
+const BUILT: { kind: string; body: string }[] = [
+  {
+    kind: "Search campaigns",
+    body: "One ad group per service and area, so the ad someone sees matches the words they typed.",
+  },
+  {
+    kind: "Performance Max and Shopping",
+    body: "Where they fit your business: the photos, videos and headlines Google mixes across Search, Maps and YouTube.",
+  },
+  {
+    kind: "Landing pages",
+    body: "A page for each campaign, saying what the ad said, with one obvious next step.",
+  },
+  {
+    kind: "Negative keywords",
+    body: "The list of searches you will never pay for again, reviewed against the search terms report every week.",
+  },
+  {
+    kind: "Conversion tracking",
+    body: "WhatsApp taps, calls and forms counted as leads, and bookings matched back to the campaign they came from.",
+  },
+];
+
 export default function GoogleAdsPage() {
   return (
-    <Page page={PAGE}>
+    <Page page={PAGE} accent="acc-gads">
       <Hero
         name="Google Ads"
-        headline={<Headline tone={2} before="Google Ads that turn" from="clicks" between="into" to="revenue" />}
+        headline={
+          <Headline
+            tone={2}
+            before="Google Ads that turn"
+            from="clicks"
+            between="into"
+            to="revenue"
+          />
+        }
         lead={`${DEFINITION} We run your campaigns, build the page behind each ad, and track each enquiry through to the sale.`}
         actions={
           <>
@@ -126,30 +183,73 @@ export default function GoogleAdsPage() {
         claim={
           <>
             An aesthetic clinic spent {rm(CLINIC.spent)} on Google Ads and made{" "}
-            <strong>{rm(CLINIC.back)} in 14 months</strong>. <a href="#results">See results</a>
+            <strong>{rm(CLINIC.back)} in 14 months</strong>.{" "}
+            <a href="#results">See results</a>
           </>
         }
       >
         <AdDemo examples={EXAMPLES} />
       </Hero>
 
+      <Kept id="revenue" ground="white">
+        <div className="seo-split">
+          <div>
+            <h2 className="hp-h2 blue">We track the hardest number: revenue</h2>
+            <p className="prose kept-lead">
+              Impressions, clicks and cost per click are what Google Ads puts on
+              the front page, so they are what most reports send. None of them
+              tells you whether the money you spent came back.
+            </p>
+            <p className="prose" style={{ marginTop: 16 }}>
+              So we keep going. Every tap on the landing page is tracked to the
+              campaign and search term it came from, and every month we sit with
+              your team and match those leads to real bookings. Our success is
+              measured on the revenue your ad spend brings back.
+            </p>
+          </div>
+          <RevenueLadder
+            them="Where most ad reports stop"
+            rungs={[
+              { name: "Impressions", note: "Who saw the ad" },
+              { name: "Clicks", note: "Who came through" },
+              { name: "Cost per click", note: "What each one cost" },
+              { name: "Leads", note: "WhatsApp, calls, forms" },
+              { name: "Bookings", note: "Matched with your team" },
+              { name: "Revenue", note: "Against what you spent" },
+            ]}
+          />
+        </div>
+      </Kept>
+
       <section id="results" className="hp-night">
         <div className="hp-wrap hp-band">
           <div className="hp-head">
             <h2 className="hp-h2">What one clinic spent and made</h2>
-            <p>Aesthetic clinic, {CLINIC.when}. Each dot is {rm(DOT)}.</p>
+            <p>
+              Aesthetic clinic, {CLINIC.when}. Each dot is {rm(DOT)}.
+            </p>
           </div>
-          <Money spent={Math.round(CLINIC.spent / DOT)} back={Math.round(CLINIC.back / DOT)}>
+          <Money
+            spent={Math.round(CLINIC.spent / DOT)}
+            back={Math.round(CLINIC.back / DOT)}
+          >
             <div className="hp-two">
               <div>
                 <h3 className="soft">Google Ads spend</h3>
                 <p className="hp-money big">{rm(CLINIC.spent)}</p>
-                <DotChart count={Math.round(CLINIC.spent / DOT)} colour="#EE6A3C" />
+                <DotChart
+                  count={Math.round(CLINIC.spent / DOT)}
+                  colour="#EE6A3C"
+                />
               </div>
               <div>
                 <h3 className="soft">Revenue</h3>
                 <p className="hp-money big">{rm(CLINIC.back)}</p>
-                <DotChart back count={Math.round(CLINIC.back / DOT)} colour="#5C8DE8" />
+                <DotChart
+                  back
+                  count={Math.round(CLINIC.back / DOT)}
+                  colour="#5C8DE8"
+                />
               </div>
             </div>
           </Money>
@@ -157,70 +257,149 @@ export default function GoogleAdsPage() {
             <article>
               <h3 className="hp-h3">Skin clinic</h3>
               <p className="soft">
-                134 enquiries and <strong>RM110,103</strong> in sales from one treatment, since July 2026
+                134 enquiries and <strong>RM110,103</strong> in sales from one
+                treatment, since July 2026
               </p>
             </article>
             <article>
               <h3 className="hp-h3">Yoga studio in Singapore</h3>
               <p className="soft">
-                145 trial students and <strong>S$27,736</strong> in revenue from S$11,728 of ads, over 11 months
+                145 trial students and <strong>S$27,736</strong> in revenue from
+                S$11,728 of ads, over 11 months
               </p>
             </article>
           </div>
-          <p className="hp-small">Client names withheld. Results vary by business.</p>
+          <p className="hp-small">
+            Client names withheld. Results vary by business.
+          </p>
         </div>
       </section>
 
-      <section className="hp-wrap hp-band">
-        <div className="hp-head">
-          <h2 className="hp-h2 blue">We pay for people ready to buy</h2>
-          <p>The first thing we check is which searches your budget is buying.</p>
-        </div>
-        <ul className="sp-pages">
-          {SEARCHES.map(([kind, query, line]) => (
-            <li key={kind}>
-              <h3 className="hp-h3">{kind}</h3>
-              <p className="sp-query">
-                <Glass />
-                {query}
-              </p>
-              <p>{line}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="hp-white">
-        <div className="hp-wrap hp-band">
-          <h2 className="hp-h2 blue hp-solo">What our Google Ads service covers</h2>
-          <Points
-            items={[
-              ["Search ads", "Separate ads for each service and area, matched to what people type."],
-              ["Shopping and Performance Max", "Your products, photos and videos across Search, Maps and YouTube, where they fit."],
-              ["Landing pages", "One page for each campaign, saying what the ad said."],
-              ["Blocked searches", "We check what people typed every week and stop paying for the wrong ones."],
-              ["Tracking", "WhatsApp, calls and forms counted, then matched to bookings."],
-              ["Monthly report", "Spend, enquiries, bookings and revenue in plain words."],
-            ]}
-          />
-        </div>
-      </section>
-
-      <Ladder
-        lead="Each month we match your enquiries to bookings with your team."
-        them="Most ad reports"
-        usual={3}
-        steps={[
-          ["Views", "Who saw the ad"],
-          ["Clicks", "Who came through"],
-          ["Cost per click", "What each one cost"],
-          ["Enquiries", "WhatsApp, calls and forms"],
-          ["Bookings", "Matched with your team"],
-          ["Revenue", "Compared with your spend"],
+      <AuditCta
+        heading="Get a free Google Ads audit now"
+        lead="Send us your website. We will look at which searches you are paying for, and where those clicks go after they land."
+        checks={[
+          "Which searches your budget is actually buying",
+          "The search terms that never turn into bookings",
+          "Whether each landing page matches its ad",
+          "Whether calls and WhatsApp taps count as conversions",
         ]}
+        form={{ what: "a free Google Ads audit" }}
       />
 
-      <Questions title="Google Ads questions" items={PAGE.questions} href={WA.googleAds} />
+      <Kept ground="white">
+        <h2 className="hp-h2 blue">
+          Three searches. Only one is ready to book
+        </h2>
+        <BudgetFlow />
+        <p className="prose" style={{ marginTop: 34, maxWidth: "62ch" }}>
+          The first thing we check is which of these your budget is actually
+          buying. The search terms report shows the real words people typed
+          before they clicked, and it is where we look for waste first.
+        </p>
+      </Kept>
+
+      <Kept>
+        <h2 className="hp-h2 blue">From an ad click to money in the bank</h2>
+        <p className="prose kept-lead">
+          The ad covers the first two steps. The other four decide whether the
+          click turns into revenue, so the work covers all six.
+        </p>
+        <SearchPath
+          steps={[
+            {
+              title: "She searches",
+              body: "“facial bangsar open now”. She wants it today.",
+            },
+            {
+              title: "She sees your ad",
+              body: "At the top of the page, above the free results.",
+            },
+            {
+              title: "She lands on its page",
+              body: "Built for that ad, not your homepage.",
+            },
+            {
+              title: "She taps WhatsApp",
+              body: "That tap is a lead, and Google is told so.",
+            },
+            {
+              title: "You book her",
+              body: "Your team replies and fixes the slot.",
+            },
+            {
+              title: "It shows as revenue",
+              body: "Set against what the click cost.",
+            },
+          ]}
+          owners={[
+            "Google Ads: being there first",
+            "Landing page: turning the click into a tap",
+            "Your team",
+            "We report it",
+          ]}
+        />
+      </Kept>
+
+      <Kept ground="white">
+        <h2 className="hp-h2 blue">Clicks are one of three jobs</h2>
+        <div className="jb">
+          {JOBS.map((j) => (
+            <div className="jb-item" key={j.id}>
+              <span className="jb-n mono" aria-hidden="true">
+                {j.tag}
+              </span>
+              <div>
+                <h3 className="h3">{j.title}</h3>
+                <p className="prose" style={{ marginTop: 8 }}>
+                  {j.body}
+                </p>
+              </div>
+              <SeoJobArt id={j.id} />
+            </div>
+          ))}
+        </div>
+      </Kept>
+
+      <Kept ground="pale">
+        <h2 className="hp-h2 blue">An account built around what you sell</h2>
+        <SiteTree
+          root="Your Google Ads account"
+          tags={["Search", "PMax"]}
+          branches={[
+            {
+              name: "Search",
+              pages: ["facial bangsar", "facial near me", "facial puchong"],
+            },
+            {
+              name: "Performance Max",
+              pages: ["Photos", "Videos", "Headlines"],
+            },
+            {
+              name: "Landing pages",
+              pages: ["/facial-bangsar", "/facial-puchong", "/first-visit"],
+            },
+            {
+              name: "Tracking",
+              pages: ["WhatsApp taps", "Calls", "Bookings"],
+            },
+          ]}
+        />
+        <dl className="seo-pages">
+          {BUILT.map((p) => (
+            <div className="seo-page" key={p.kind}>
+              <dt className="h3">{p.kind}</dt>
+              <dd className="prose">{p.body}</dd>
+            </div>
+          ))}
+        </dl>
+      </Kept>
+
+      <Questions
+        title="Google Ads questions"
+        items={PAGE.questions}
+        href={WA.googleAds}
+      />
 
       <Close
         title="Get a free Google Ads audit"

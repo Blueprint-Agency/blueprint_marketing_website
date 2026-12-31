@@ -1,15 +1,16 @@
 import type { Viewport } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import Finder, { type Problem } from "@/components/landing/Finder";
-import Headline from "@/components/landing/Headline";
+import Kept from "@/components/landing/Kept";
+import { Close, Page, Questions } from "@/components/landing/Service";
+import { Chat } from "@/components/landing/Shell";
 import Quiz from "@/components/v2/Diagnostic";
-import { Close, Hero, Page, Points, Questions } from "@/components/landing/Service";
-import { Chat, Rows } from "@/components/landing/Shell";
-import { TOGETHER } from "@/lib/home";
-import { BRING_IN, DEFINITION, SPENT_AND_BACK, TURN_INTO_BOOKINGS, WALL, WHO } from "@/lib/landing";
+import ProcessLoop from "@/components/v2/ProcessLoop";
+import ServiceTabs from "@/components/v2/ServiceTabs";
+import { DEFINITION, WALL } from "@/lib/landing";
+import { SEGMENTS } from "@/lib/segments";
 import { serviceMetadata, type ServicePage } from "@/lib/service-page";
-import { serviceHref } from "@/lib/services";
+import { FAQ, SERVICES, WHY } from "@/lib/services";
 import { SITE, WA } from "@/lib/site";
 
 /**
@@ -29,178 +30,187 @@ const PAGE: ServicePage = {
   description:
     "SEO, Google Ads, Meta Ads, video and web design, with booking, WhatsApp and CRM systems. Take a 7-question quiz to find where to start.",
   definition: DEFINITION,
-  questions: [
-    {
-      q: "What services does Blueprint offer?",
-      a: `${DEFINITION} We run SEO, Google Ads and Meta Ads, produce videos, and build websites, booking systems, WhatsApp automation and custom software.`,
-    },
-    {
-      q: "Can I hire you for just one service?",
-      a: "Yes. Many clients start with SEO or WhatsApp automation and add more later.",
-    },
-    {
-      q: "How much do your services cost?",
-      a: "It depends on the work and your ad budget. Tell us about your business and we will send a quote. If we are not right for your budget, we will say so.",
-    },
-    {
-      q: "How soon will I see results?",
-      a: "Google Ads and WhatsApp automation work soon after we switch them on. SEO takes months.",
-    },
-    {
-      q: "Do you only work with big companies?",
-      a: "No. Our clients are owner-run companies in Malaysia and Singapore.",
-    },
-    {
-      q: "Do you publish an average result?",
-      a: "No. Every business is different, so we show actual client figures.",
-      more: ["See results", "/#results"],
-    },
-    {
-      q: "What happens after I message you?",
-      a: "We ask what your business does and where customers drop off. Then we tell you what we would look at first.",
-    },
-  ],
+  questions: FAQ.map((f) => ({ q: f.q, a: f.a.join(" ") })),
 };
 
 export const metadata = serviceMetadata(PAGE);
-export const viewport: Viewport = { themeColor: "#EEF1F3", colorScheme: "light" };
-
-const all = [...BRING_IN, ...TURN_INTO_BOOKINGS];
-const start = (id: string): [string, string, string] => {
-  const s = all.find((x) => x.id === id)!;
-  return [s.name, s.line, s.href];
+export const viewport: Viewport = {
+  themeColor: "#EEF1F3",
+  colorScheme: "light",
 };
-const PROBLEMS: Problem[] = [
-  {
-    says: "Not enough people find us",
-    why: "Start where people are already searching.",
-    start: [start("seo"), start("sem")],
-  },
-  {
-    says: "Visitors leave without asking",
-    why: "Fix the page before you pay for more visitors.",
-    start: [start("web-design"), start("video")],
-  },
-  {
-    says: "We reply too slowly",
-    why: "Let customers get an answer and a time straight away.",
-    start: [start("whatsapp"), start("booking")],
-  },
-  {
-    says: "Enquiries go quiet",
-    why: "Keep every enquiry in one place, with a follow-up.",
-    start: [start("custom"), start("whatsapp")],
-  },
-  {
-    says: "Admin takes all our time",
-    why: "Hand the repeated work to a system.",
-    start: [start("custom"), start("booking")],
-  },
-];
 
-const rm = (n: number) => `RM${n.toLocaleString("en-MY")}`;
-const [CENTRE, CLINIC] = SPENT_AND_BACK;
-const PROOF = [
-  [rm(CENTRE.back), `in 6 months from ${rm(CENTRE.spent)} of Meta Ads`, CENTRE.who, serviceHref("meta"), "See Meta Ads"],
-  [rm(CLINIC.back), `in 14 months from ${rm(CLINIC.spent)} of Google Ads`, CLINIC.who, serviceHref("sem"), "See Google Ads"],
-  [`${TOGETHER.to} a day`, `Google visits, up from about ${TOGETHER.from}`, "Four clients combined", serviceHref("seo"), "See Google SEO"],
-];
+const STEPS = [
+  [
+    "Audit",
+    "We look at what you have and find where the customers are actually going missing. Usually it is not where you think.",
+  ],
+  [
+    "Architect",
+    "We plan the marketing and the systems together, as one thing, because separately they leak.",
+  ],
+  [
+    "Build",
+    "We build it: the pages, the campaigns, the booking, the automation, the follow up.",
+  ],
+  [
+    "Scale",
+    "Once it works, we spend more where it works and cut what does not.",
+  ],
+] as const;
+
+const attract = SERVICES.filter((s) => s.group === "attract");
+const build = SERVICES.filter((s) => s.group === "build");
 
 export default function ServicesPage() {
   return (
     <Page page={PAGE}>
-      <Hero
-        headline={<Headline before="Marketing and systems that turn" from="strangers" between="into" to="customers" />}
-        lead={`${DEFINITION} Choose one service, or let us run everything.`}
-        actions={
-          <>
-            <Chat className="hp-wa" href={WA.general}>
-              WhatsApp us
-            </Chat>
-            <a className="hp-ghost" href="#fix">
-              Take the 7-question quiz
-            </a>
-          </>
-        }
-      >
-        <Finder problems={PROBLEMS} />
-      </Hero>
+      <Kept id="services">
+        <h1 className="hp-h1">We get local businesses more customers</h1>
+        <p className="prose kept-lead">
+          What we can help you with. No buzzwords, and nothing on this list that
+          we do not actually build. Start with one, or let us run the whole
+          thing.
+        </p>
 
-      <section id="services" className="hp-white">
-        <div className="hp-wrap hp-band">
-          <h2 className="hp-h2 blue hp-solo">Our services</h2>
-          <div className="hp-services">
-            <div>
-              <h3 className="hp-h3">Marketing</h3>
-              <Rows items={BRING_IN} />
-            </div>
-            <div className="hp-panel">
-              <h3 className="hp-h3">Systems</h3>
-              <Rows items={TURN_INTO_BOOKINGS} />
-            </div>
+        <ServiceTabs
+          groupId="attract"
+          eyebrow="Bringing people in"
+          services={attract}
+        />
+        <ServiceTabs
+          groupId="build"
+          eyebrow="Keeping them once they arrive"
+          services={build}
+        />
+
+        <p className="small svt-note">
+          The screens beside each service are illustrations of the work, drawn
+          here. They are not screenshots of a client account, and not a claimed
+          result.
+        </p>
+
+        <div className="cta-row" style={{ marginTop: 30 }}>
+          <Link className="btn btn-line" href="/services/video-production">
+            Watch the films we make
+          </Link>
+          <Link className="btn btn-line" href="/services/web-design">
+            See a website before and after
+          </Link>
+        </div>
+      </Kept>
+
+      <Kept ground="white" className="kept-strip">
+        <div className="midcta-row">
+          <div>
+            <h2 className="hp-h3">Not sure which of these you need?</h2>
+            <p className="kept-note">
+              Tell us what your business does and where it feels like people are
+              dropping off. We will tell you what we would look at first.
+            </p>
           </div>
+          <Chat className="hp-wa" href={WA.audit}>
+            Ask us on WhatsApp
+          </Chat>
         </div>
-      </section>
-
-      <section id="results" className="hp-night">
-        <div className="hp-wrap hp-band">
-          <h2 className="hp-h2 hp-solo">Client results</h2>
-          <ul className="sp-proof">
-            {PROOF.map(([figure, line, who, href, more]) => (
-              <li key={who}>
-                <h3 className="soft">{who}</h3>
-                <p className="hp-money">{figure}</p>
-                <p className="soft">{line}</p>
-                <Link href={href}>{more}</Link>
-              </li>
-            ))}
-          </ul>
-          <p className="hp-small">Client names withheld. Results vary by business.</p>
-        </div>
-      </section>
-
-      <section id="fix" className="hp-pale">
-        <div className="hp-wrap hp-band">
-          <div className="hp-head">
-            <h2 className="hp-h2 blue">Find where you lose customers</h2>
-            <p>Seven questions, under a minute. You get what to fix first, whether you hire us or not.</p>
-          </div>
-          <Quiz />
-        </div>
-      </section>
-
-      <section id="who" className="hp-wrap hp-band">
-        <h2 className="hp-h2 blue hp-solo">Who we help</h2>
-        <Points across={4} items={WHO.map(([name, line]): [string, string] => [name, line])} />
-      </section>
+      </Kept>
 
       <section aria-labelledby="h-logos" className="hp-wrap hp-logos">
-        <h2 id="h-logos">Our clients</h2>
+        <h2 id="h-logos">
+          Trusted by clinics, product brands and studios across Malaysia and
+          Singapore
+        </h2>
         <ul>
           {WALL.map((b) => (
             <li key={b.slug}>
-              <Image src={b.logo!} alt={b.name} width={480} height={160} sizes="180px" />
+              <Image
+                src={b.logo!}
+                alt={b.name}
+                width={480}
+                height={160}
+                sizes="180px"
+              />
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="hp-white">
-        <div className="hp-wrap hp-band">
-          <h2 className="hp-h2 blue hp-solo">How we work with you</h2>
-          <Points
-            items={[
-              ["We show real figures", "The results on this site are our clients’ own figures."],
-              ["We build what we recommend", "The team that advises you also does the work."],
-              ["We fix the cheapest problem first", "Often it is a page or a follow-up step you already have."],
-            ]}
-          />
+      <Kept id="fix" ground="pale">
+        <h2 className="hp-h2 blue">Where is your business losing customers?</h2>
+        <p className="prose kept-lead">
+          Seven questions, under a minute. At the end you get our honest reading
+          of where the money is going, and the three moves we would make, in the
+          order we would make them. Whether or not you ever hire us.
+        </p>
+
+        <Quiz />
+      </Kept>
+
+      <Kept id="who">
+        <h2 className="hp-h2 blue">
+          Find your business. We&rsquo;ve built this before
+        </h2>
+        <p className="prose kept-lead">
+          The problem is never quite the same. A clinic loses people at 11pm; a
+          solar company loses them three weeks into a decision. What we build
+          depends on which one you are.
+        </p>
+
+        <div className="seg-grid">
+          {SEGMENTS.map((s) => (
+            <article className="seg" key={s.id}>
+              <h3 className="h3">{s.title}</h3>
+              <p className="small seg-who">{s.who}</p>
+              <p className="seg-pain">{s.pain}</p>
+              <ul className="seg-builds">
+                {s.builds.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
         </div>
-      </section>
+      </Kept>
 
-      <Questions title="Common questions" items={PAGE.questions} href={WA.general} />
+      <Kept ground="night">
+        <h2 className="hp-h2">Why Blueprint</h2>
+        <div className="why">
+          {WHY.map((w, i) => (
+            <div className="why-item" key={w.title}>
+              <span className="why-n mono" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div>
+                <h3 className="h3">{w.title}</h3>
+                <p className="prose" style={{ marginTop: 8 }}>
+                  {w.body}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Kept>
 
-      <Close title="Tell us about your business">
+      <Kept ground="white">
+        <div className="col">
+          <h2 className="hp-h2 blue">How it runs</h2>
+          <p className="prose kept-lead">
+            Four stages, each one feeding the next. You are told what is
+            happening at every stage, in plain words.
+          </p>
+        </div>
+        <ProcessLoop steps={STEPS} />
+      </Kept>
+
+      <Questions
+        title="Questions people actually ask"
+        items={PAGE.questions}
+        href={WA.general}
+      />
+
+      <Close
+        title="Tell us where you’re losing customers"
+        lead="One message. We will tell you what we would do about it, and whether we are the right people to do it."
+      >
         <div className="hp-actions">
           <Chat className="hp-wa" href={WA.general}>
             WhatsApp us

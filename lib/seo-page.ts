@@ -70,26 +70,6 @@ export const JOBS = [
   },
 ];
 
-/** The pages we build, each with a search it answers. A clinic, for example. */
-export const PAGES = [
-  ["Services", "acne scar treatment", "One page for each thing you sell"],
-  ["Branches", "skin clinic bangsar", "Address, hours, prices and directions for each outlet"],
-  ["Nearby towns", "skin clinic near petaling jaya", "Areas your customers travel from"],
-  ["Guides", "how to treat acne scars", "Answers to what people ask before they choose"],
-  ["Languages", "rawatan jerawat bangsar", "English, Malay and Chinese, each with its own keyword research"],
-];
-
-/** From a search to a sale. Most reports stop after the third. */
-export const LADDER = [
-  ["Rankings", "Where you appear"],
-  ["Visits", "Who clicked"],
-  ["Button taps", "WhatsApp, call and booking"],
-  ["Enquiries", "Real conversations"],
-  ["Bookings", "Matched with your team"],
-  ["Revenue", "What it brought in"],
-];
-export const USUAL = 3;
-
 /** Shown on the page and repeated word for word in the structured data. `more`
     is a link after the answer. */
 export const SEO_QUESTIONS: Question[] = [

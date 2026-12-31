@@ -1,7 +1,7 @@
 # Home page: "We turn traffic into revenue for Malaysian businesses"
 
 Approved 2026-12-30. For `/`, and from 2026-12-31 the pattern for service pages
-(first: Google SEO, on a branch, awaiting approval). The brand film it replaced is `/our-brand`
+(on a branch, awaiting approval). The brand film it replaced is `/our-brand`
 (`DESIGN.home.md`); every other page wears the Plain world (`DESIGN.v2.md`).
 
 **Job.** Sell. An owner should know in one screen what Blueprint does, see proof
@@ -53,21 +53,31 @@ there. Frame, hero, questions and closing: `components/landing/Service.tsx`. Sea
 sharing details `lib/service-page.ts`. Extra styles: `service.css` (`sp-`). Each page
 file holds its own words, except Google SEO (`lib/seo-page.ts`, `SeoLanding.tsx`).
 
-| Page | Example (component) | What a dot is |
-|---|---|---|
-| Google SEO | Search and AI answer (`SearchDemo`) | A Google visit |
-| Google Ads | Ad and the page it opens (`AdDemo`) | RM2,000 spent or made |
-| Meta Ads | Feed ad and first message (`FeedDemo`) | RM1,000 spent or made |
-| Web Design | Four questions a page answers (`SiteDemo`) | The line from question to answer |
-| Video | A client film (`Film`) | None beyond the headline |
-| Booking | Timetable to book from (`SeatDemo`) | A place in a class |
-| WhatsApp | A chat in three languages (`LanguageDemo`) | An enquiry (`Leak`) |
-| Custom | Scattered tools into one system (`ToolsDemo`) | Work moving into the system |
-| All services | A problem and where to start (`Finder`) | None beyond the headline |
+The user chose the sections and their order on 2026-12-31, mixing new sections with
+ones from the earlier pages. Follow this list; do not reorder or cut without asking.
 
-Examples share one cell (`Stack` in `Kinds.tsx`), so a choice never moves the page.
-Films show the industry, never the client's name. The quiz on `/services` is still
-`components/v2/Diagnostic.tsx`, recoloured in `service.css`. Prices appear only for
-the booking system, whose plans were already public.
+| Page | Sections, in order (K = kept from the earlier page) |
+|---|---|
+| Google SEO | Opening, K revenue ladder, Google's reports, K audit, K three searches, K search to money, what the service covers, K page tree, questions, close |
+| Google Ads | Opening, K revenue ladder, client results, K audit, K three searches, K click to money, K three jobs, K account tree, questions, close |
+| Meta Ads | Opening, K revenue ladder, client results, K three audiences, K ads tire, K audit, K scroll to money, K three jobs, K campaign tree, K questions, close |
+| Web Design, Video | All new |
+| Booking | K opening, K manual work, K trades, K two systems, K demo, K rival prices, K prices, questions, close |
+| WhatsApp | Opening, K reply times, K one message, K calculator, K what it does, K official platform, K own number, questions, close |
+| Custom | K opening, K industries, K four kinds, K how it runs, K consultation, questions, close |
+| All services | All kept |
+
+**Kept sections.** Wrap them in `Kept` (`components/landing/Kept.tsx`). Their markup is
+in `components/v2/` and `app/plain.css`; `kept.css` gives them this page's type, colours
+and corners. Change the look there, never in `plain.css`. Their wording is the user's
+own. `Page accent` colours the drawings by source.
+
+**New examples.** Search and AI answer (`SearchDemo`), ad and the page it opens
+(`AdDemo`), feed ad and first message (`FeedDemo`), four questions a page answers
+(`SiteDemo`), a client film (`Film`), a chat in three languages (`LanguageDemo`). They
+share one cell (`Stack` in `Kinds.tsx`), so a choice never moves the page. Films show the
+industry, never the client's name. Prices appear only for the booking system, whose plans
+were already public. "Who we help" on `/services` names no clients, because saying who
+bought what could give away whose results are shown.
 
 Say visits when the proof is visits. No SEO client's revenue has been supplied.

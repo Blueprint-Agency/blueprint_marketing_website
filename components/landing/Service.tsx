@@ -7,7 +7,8 @@ import "./service.css";
 
 /** The parts every service page shares. Notes in DESIGN.landing.md. */
 
-export function Page({ page, children }: { page: ServicePage; children: React.ReactNode }) {
+/** `accent` colours the drawings in the Kept sections (kept.css). */
+export function Page({ page, accent, children }: { page: ServicePage; accent?: string; children: React.ReactNode }) {
   return (
     <div className={archivo.variable}>
       <script
@@ -16,7 +17,9 @@ export function Page({ page, children }: { page: ServicePage; children: React.Re
       />
       <div className="hp">
         <Bar />
-        <main id="main">{children}</main>
+        <main id="main" className={accent}>
+          {children}
+        </main>
         <Foot />
       </div>
     </div>
@@ -29,6 +32,7 @@ export function Hero({
   lead,
   actions,
   claim,
+  after,
   children,
 }: {
   /** Leave out on /services itself. */
@@ -37,6 +41,7 @@ export function Hero({
   lead: React.ReactNode;
   actions: React.ReactNode;
   claim?: React.ReactNode;
+  after?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -53,6 +58,7 @@ export function Hero({
         <p className="hp-lead sp-lead">{lead}</p>
         <div className="hp-actions">{actions}</div>
         {claim && <p className="hp-claim">{claim}</p>}
+        {after}
       </div>
       {children}
     </section>
@@ -71,33 +77,6 @@ export function Points({ items, across = 3, level = 3 }: { items: [string, React
         </li>
       ))}
     </ul>
-  );
-}
-
-/** From being seen to being paid. `usual` is how many steps most reports cover. */
-export function Ladder({ lead, them, usual, steps }: { lead: string; them: string; usual: number; steps: string[][] }) {
-  return (
-    <section id="revenue" className="hp-pale">
-      <div className="hp-wrap hp-band">
-        <div className="hp-head">
-          <h2 className="hp-h2 blue">We report down to revenue</h2>
-          <p>{lead}</p>
-        </div>
-        <div className="sp-spans" aria-hidden="true">
-          <p>{them}</p>
-          <p>Our reports</p>
-        </div>
-        <ol className="sp-ladder">
-          {steps.map(([name, line], i) => (
-            <li key={name}>
-              <h3 className="hp-h3">{name}</h3>
-              <p>{line}</p>
-              {i === usual - 1 && <p className="sp-stop">{them} stop here</p>}
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
   );
 }
 

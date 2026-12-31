@@ -10,11 +10,14 @@ export default function AuditForm({
   label = "Your website",
   placeholder = "yourbusiness.com.my",
   address = "website",
+  id = "audit-site",
 }: {
   what?: string;
   label?: string;
   placeholder?: string;
   address?: string;
+  /** A page with two forms needs two ids. */
+  id?: string;
 }) {
   const [site, setSite] = useState("");
   return (
@@ -29,10 +32,10 @@ export default function AuditForm({
         window.open(whatsapp(text), "_blank", "noopener,noreferrer");
       }}
     >
-      <label htmlFor="audit-site">{label}</label>
+      <label htmlFor={id}>{label}</label>
       <div>
         <input
-          id="audit-site"
+          id={id}
           name="text"
           type="text"
           inputMode="url"

@@ -1,9 +1,24 @@
 import type { Viewport } from "next";
-import Headline from "@/components/landing/Headline";
-import Plans from "@/components/landing/Plans";
-import { Matrix, Rivals } from "@/components/landing/PlanTables";
-import SeatDemo from "@/components/landing/SeatDemo";
-import { Close, Hero, Page, Points, Questions } from "@/components/landing/Service";
+import {
+  ArrowRight,
+  Building2,
+  Calculator,
+  CalendarDays,
+  Check,
+  FileSpreadsheet,
+  Hourglass,
+  MessageCircle,
+  type LucideIcon,
+} from "lucide-react";
+import Kept from "@/components/landing/Kept";
+import FeatureCarousel from "@/components/ui/feature-carousel";
+import BookingHero from "@/components/v2/BookingHero";
+import Compare from "@/components/v2/Compare";
+import Pricing from "@/components/v2/Pricing";
+import ScrollHighlight from "@/components/v2/ScrollHighlight";
+import TwoSystems from "@/components/v2/TwoSystems";
+import { PAINS } from "@/lib/booking";
+import { Close, Hero, Page, Questions } from "@/components/landing/Service";
 import { Chat } from "@/components/landing/Shell";
 import { ADDONS, PLANS, ringgit } from "@/lib/pricing";
 import { serviceMetadata, type ServicePage } from "@/lib/service-page";
@@ -15,7 +30,8 @@ import { SITE, WA } from "@/lib/site";
  * stores and builds no websites, and the questions say so.
  */
 
-const DEFINITION = "Reserve Today is Blueprint’s online booking system for studios and clinics in Malaysia.";
+const DEFINITION =
+  "Reserve Today is Blueprint’s online booking system for studios and clinics in Malaysia.";
 const LOWEST = `RM${ringgit(PLANS[0].monthly!)}`;
 /* Hardly searched: "booking system malaysia" 10 times a month (Ubersuggest,
    December 2026). The title says what it is and who it is for. */
@@ -68,141 +84,279 @@ const PAGE: ServicePage = {
 };
 
 export const metadata = serviceMetadata(PAGE);
-export const viewport: Viewport = { themeColor: "#EEF1F3", colorScheme: "light" };
+export const viewport: Viewport = {
+  themeColor: "#EEF1F3",
+  colorScheme: "light",
+};
 
-const TRADES = [
-  "Yoga studios",
-  "Pilates",
-  "Group fitness",
-  "Strength training",
-  "Gyms with classes",
-  "Spin and cycling",
-  "Bootcamps and HIIT",
-  "Personal training",
-  "Massage and spa",
-  "Wellness centres",
-  "Aesthetic clinics",
+const PAIN_ART: Record<
+  string,
+  {
+    icon: LucideIcon;
+    tilt: number;
+    dy: number;
+    dur: number;
+    delay: number;
+    tint: string;
+  }
+> = {
+  timetable: {
+    icon: CalendarDays,
+    tilt: -4,
+    dy: 10,
+    dur: 6.2,
+    delay: 0,
+    tint: "brand",
+  },
+  packages: {
+    icon: FileSpreadsheet,
+    tilt: 3,
+    dy: -18,
+    dur: 7.1,
+    delay: -2.4,
+    tint: "act",
+  },
+  expiry: {
+    icon: Hourglass,
+    tilt: -2,
+    dy: 22,
+    dur: 5.6,
+    delay: -1.1,
+    tint: "warm",
+  },
+  leave: {
+    icon: MessageCircle,
+    tilt: 5,
+    dy: -6,
+    dur: 6.8,
+    delay: -3.3,
+    tint: "act",
+  },
+  payroll: {
+    icon: Calculator,
+    tilt: -5,
+    dy: 16,
+    dur: 7.4,
+    delay: -0.6,
+    tint: "violet",
+  },
+  second: {
+    icon: Building2,
+    tilt: 2,
+    dy: -14,
+    dur: 6.0,
+    delay: -4.2,
+    tint: "brand",
+  },
+};
+
+const ASSURANCES = [
+  "One published price list",
+  "No per-booking or per-member fee",
+  "Runs on your own address",
 ];
-
-function List({ items }: { items: string[] }) {
-  return (
-    <ul className="sp-list">
-      {items.map((i) => (
-        <li key={i}>{i}</li>
-      ))}
-    </ul>
-  );
-}
 
 export default function BookingSystemPage() {
   return (
     <Page page={PAGE}>
       <Hero
         name="Booking Systems"
-        headline={<Headline tone={4} before="A booking system that turns" from="interest" between="into" to="bookings" />}
-        lead={`${DEFINITION} It also runs your credits, memberships, staff leave and payroll.`}
+        headline={<h1>Your calendar is the business</h1>}
+        lead={`${DEFINITION} It runs the classes, the credits, the memberships, the staff leave, the payroll and the shop, at a price you can read before you talk to anybody.`}
         actions={
           <>
             <Chat className="hp-wa" href={WA.booking}>
               Book a demo
             </Chat>
             <a className="hp-ghost" href="#pricing">
-              See prices
+              See the price
             </a>
           </>
         }
-        claim={
-          <>
-            <strong>From {LOWEST} a month</strong>, with no fee per booking or member
-          </>
+        after={
+          <ul className="kept-ticks">
+            {ASSURANCES.map((a) => (
+              <li key={a}>
+                <Check size={18} strokeWidth={3} aria-hidden="true" />
+                {a}
+              </li>
+            ))}
+          </ul>
         }
       >
-        <SeatDemo
-          credits={8}
-          classes={[
-            { time: "7:00am", name: "Vinyasa", seats: 10, taken: 6 },
-            { time: "9:30am", name: "Reformer", seats: 8, taken: 7 },
-            { time: "12:15pm", name: "Hatha", seats: 10, taken: 3 },
-            { time: "6:30pm", name: "Flow", seats: 10, taken: 10 },
-          ]}
-        />
+        <div className="kept">
+          <BookingHero />
+        </div>
       </Hero>
 
-      <section id="tour" className="hp-white">
-        <div className="hp-wrap hp-band">
-          <h2 className="hp-h2 blue hp-solo">One system, two sides</h2>
-          <div className="hp-services">
-            <div>
-              <h3 className="hp-h3">For your customers</h3>
-              <List
-                items={[
-                  "Book classes at any hour",
-                  "Buy credits, packages and memberships",
-                  "Pay by card, FPX, DuitNow or Touch ’n Go",
-                  "Get confirmations and reminders by email",
-                  "Check in with a QR code",
-                ]}
-              />
-            </div>
-            <div className="hp-panel">
-              <h3 className="hp-h3">For your team</h3>
-              <List
-                items={[
-                  "Every class, room and teacher in one schedule",
-                  "Customers and their balances",
-                  "Staff leave that blocks the timetable",
-                  "Payroll and commission from attendance",
-                  "Retail products and sales reports",
-                ]}
-              />
-            </div>
-          </div>
-          <p className="hp-note">Leave, payroll and retail start from the Studio plan.</p>
+      <Kept ground="white">
+        <div className="col">
+          <h2 className="hp-h2 blue">
+            Tired of doing all{" "}
+            <ScrollHighlight>the manual work</ScrollHighlight>?
+          </h2>
+          <p className="prose kept-lead">
+            Every one of these needs a person to remember it, and the person is
+            you.
+          </p>
         </div>
-      </section>
 
-      <section className="hp-wrap hp-band">
-        <h2 className="hp-h2 blue hp-solo">The manual work it takes over</h2>
-        <Points
-          items={[
-            ["Timetables", "Update once, and customers see it."],
-            ["Packages", "Balances go down by themselves with each booking."],
-            ["Expiring credits", "Tracked for every member."],
-            ["Teacher leave", "Approved leave closes the class before anyone books."],
-            ["Payroll", "Worked out from attendance."],
-            ["Second studio", "Add it to the same system, on the same bill."],
-          ]}
-        />
-        <h3 className="hp-h3 sp-trades-head">Made for</h3>
-        <ul className="sp-trades">
-          {TRADES.map((t) => (
-            <li key={t}>{t}</li>
-          ))}
+        <ul className="pn">
+          {PAINS.map((p) => {
+            const art = PAIN_ART[p.id];
+            const Icon = art.icon;
+            return (
+              <li
+                className="pn-item"
+                key={p.id}
+                data-tint={art.tint}
+                style={
+                  {
+                    "--tilt": `${art.tilt}deg`,
+                    "--dy": `${art.dy}px`,
+                    "--dur": `${art.dur}s`,
+                    "--delay": `${art.delay}s`,
+                  } as React.CSSProperties
+                }
+              >
+                <div className="pn-card">
+                  <span className="pn-icon" aria-hidden="true">
+                    <Icon size={22} strokeWidth={1.75} />
+                  </span>
+                  <span className="pn-label">{p.label}</span>
+                </div>
+              </li>
+            );
+          })}
         </ul>
-      </section>
+      </Kept>
 
-      <section className="hp-pale">
-        <div className="hp-wrap hp-band">
-          <div className="hp-head">
-            <h2 className="hp-h2 blue">Your second studio is included</h2>
-            <p>Studio covers two locations and Group covers five, with no charge for each outlet.</p>
-          </div>
-          <Rivals />
+      <Kept id="who">
+        <div className="col">
+          <h2 className="hp-h2 blue">One system for your local business</h2>
+          <p className="prose kept-lead">
+            Fifteen trades on this list, and one system underneath all of them.
+            Classes and appointments on the same schedule. Credits, packages and
+            unlimited memberships. A checkout that takes card, FPX, DuitNow and
+            Touch &rsquo;n Go, QR check-in at the door, and the whole thing
+            running on an address of your own.
+          </p>
         </div>
-      </section>
+        <FeatureCarousel />
+      </Kept>
 
-      <section id="pricing" className="hp-wrap hp-band">
-        <Plans href={WA.booking} />
-        <p className="sp-after">
-          Payment processing is separate and goes to the card provider. Moving your data from another system is a one-time{" "}
-          {ADDONS[0].price.replace("RM ", "RM").replace("to ", "to RM")}.
+      <Kept id="tour" ground="pale">
+        <div className="col ts-head">
+          <h2 className="hp-h2 blue">Built for your members and your team</h2>
+          <p className="prose kept-lead">
+            Two systems on one platform. Your customers get a booking site of
+            their own, and you get the admin system that runs everything behind
+            it.
+          </p>
+        </div>
+
+        <TwoSystems />
+
+        <p className="small svt-note">
+          Both screens are drawn here rather than captured from a live account,
+          and the names in them are invented. Leave, payroll and some admin
+          tools depend on the plan; the price list below shows which.
         </p>
-        <Matrix />
-      </section>
+      </Kept>
 
-      <Questions title="Booking system questions" items={PAGE.questions} href={WA.booking} />
+      <Kept>
+        <div className="bkcta">
+          <div className="bkcta-copy">
+            <h2 className="hp-h2">
+              Want to see it against your own timetable?
+            </h2>
+            <p className="bkcta-p">
+              A demo runs on your actual week rather than an empty account, so
+              you can see it hold everything you already run.
+            </p>
+            <ul className="bkcta-checks">
+              {["Your class types", "Your packages", "Your teachers"].map(
+                (c) => (
+                  <li key={c}>
+                    <Check size={15} strokeWidth={3} aria-hidden="true" />
+                    {c}
+                  </li>
+                ),
+              )}
+            </ul>
+            <div className="bkcta-actions">
+              <a
+                className="btn btn-act"
+                href={WA.booking}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Book a demo
+                <ArrowRight size={18} strokeWidth={2.2} aria-hidden="true" />
+              </a>
+              <a className="btn btn-ghost-dark" href="#pricing">
+                See the price
+              </a>
+            </div>
+          </div>
 
-      <Close title="See it with your own timetable" lead="We set up the demo with your classes, packages and teachers.">
+          <div className="bkcta-art" aria-hidden="true">
+            <div className="bkcta-week">
+              {["Mon", "Tue", "Wed", "Thu", "Fri"].map((d) => (
+                <span className="bkcta-day" key={d}>
+                  {d}
+                </span>
+              ))}
+              {[
+                ["Vinyasa", "07:00", 1],
+                ["Reformer", "09:30", 0],
+                ["Vinyasa", "07:00", 0],
+                ["Reformer", "09:30", 2],
+                ["Flow", "07:00", 0],
+                ["Hatha", "18:30", 0],
+                ["Yin", "19:00", 2],
+                ["Private", "12:15", 1],
+                ["Barre", "18:30", 0],
+                ["Flow", "18:30", 1],
+              ].map(([n, t, k], i) => (
+                <span className={`bkcta-slot k${k}`} key={i}>
+                  <b>{t}</b>
+                  {n}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Kept>
+
+      <Kept ground="white">
+        <div className="col">
+          <h2 className="hp-h2 blue">
+            Most of them charge you again for the second room
+          </h2>
+          <p className="prose kept-lead">
+            We start lower than every platform in this table. What is different
+            is what happens on the day you open the second one: here a location
+            is an allowance the plan already covers, and almost everywhere else
+            it is a multiplier.
+          </p>
+        </div>
+
+        <Compare />
+      </Kept>
+
+      <Pricing ctaHref={WA.booking} />
+
+      <Questions
+        title="Booking system questions"
+        items={PAGE.questions}
+        href={WA.booking}
+      />
+
+      <Close
+        title="See it with your own timetable"
+        lead="We set up the demo with your classes, packages and teachers."
+      >
         <div className="hp-actions">
           <Chat className="hp-wa" href={WA.booking}>
             Book a demo

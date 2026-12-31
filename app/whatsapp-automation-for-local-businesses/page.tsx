@@ -1,8 +1,14 @@
 import type { Viewport } from "next";
+import Kept from "@/components/landing/Kept";
+import {
+  DayRibbon,
+  LeakCalc,
+  WaStory,
+  type StoryStep,
+} from "@/components/v2/WaArt";
 import Headline from "@/components/landing/Headline";
 import LanguageDemo, { type Talk } from "@/components/landing/LanguageDemo";
-import Leak from "@/components/landing/Leak";
-import { Close, Hero, Page, Points, Questions } from "@/components/landing/Service";
+import { Close, Hero, Page, Questions } from "@/components/landing/Service";
 import { Chat } from "@/components/landing/Shell";
 import { serviceMetadata, type ServicePage } from "@/lib/service-page";
 import { SITE, WA } from "@/lib/site";
@@ -14,7 +20,8 @@ import { SITE, WA } from "@/lib/site";
  * figures were supplied, so the proof is the demo and the reader's own estimate.
  */
 
-const DEFINITION = "Blueprint sets up WhatsApp automation for businesses in Malaysia.";
+const DEFINITION =
+  "Blueprint sets up WhatsApp automation for businesses in Malaysia.";
 /* "whatsapp business api malaysia" 50 searches a month, "whatsapp chatbot
    malaysia" 40, "whatsapp automation malaysia" 30 (Ubersuggest, December 2026). */
 const PAGE: ServicePage = {
@@ -63,7 +70,10 @@ const PAGE: ServicePage = {
 };
 
 export const metadata = serviceMetadata(PAGE);
-export const viewport: Viewport = { themeColor: "#EEF1F3", colorScheme: "light" };
+export const viewport: Viewport = {
+  themeColor: "#EEF1F3",
+  colorScheme: "light",
+};
 
 /** One example, three languages. The price belongs to the example. */
 const TALKS: Talk[] = [
@@ -71,7 +81,8 @@ const TALKS: Talk[] = [
     lang: "en",
     name: "English",
     first: "Hi, how much is a facial? Any slot tomorrow?",
-    reply: "Hi! It is RM168 for 60 minutes. Tomorrow in Bangsar we have 11:00am, 2:30pm or 6:00pm. Which suits you?",
+    reply:
+      "Hi! It is RM168 for 60 minutes. Tomorrow in Bangsar we have 11:00am, 2:30pm or 6:00pm. Which suits you?",
     then: "6pm please",
     done: "Booked: facial, tomorrow 6:00pm",
   },
@@ -79,7 +90,8 @@ const TALKS: Talk[] = [
     lang: "ms",
     name: "Bahasa Melayu",
     first: "Hai, berapa harga facial? Ada slot esok?",
-    reply: "Hai! RM168 untuk 60 minit. Esok di Bangsar ada slot 11:00 pagi, 2:30 petang atau 6:00 petang. Pukul berapa yang sesuai?",
+    reply:
+      "Hai! RM168 untuk 60 minit. Esok di Bangsar ada slot 11:00 pagi, 2:30 petang atau 6:00 petang. Pukul berapa yang sesuai?",
     then: "6 petang ya",
     done: "Ditempah: facial, esok 6:00 petang",
   },
@@ -87,28 +99,164 @@ const TALKS: Talk[] = [
     lang: "zh-Hans",
     name: "中文",
     first: "你好，面部护理多少钱？明天有位吗？",
-    reply: "你好！60 分钟 RM168。明天 Bangsar 分行有上午 11:00、下午 2:30 和傍晚 6:00。您方便哪个时间？",
+    reply:
+      "你好！60 分钟 RM168。明天 Bangsar 分行有上午 11:00、下午 2:30 和傍晚 6:00。您方便哪个时间？",
     then: "6 点，谢谢",
     done: "已预约：面部护理，明天傍晚 6:00",
   },
 ];
 
-const STORY = [
-  ["11:42 pm", "A customer asks for a price", "It replies in seconds, in the customer’s language."],
-  ["11:42 pm", "It asks which branch and service", "The enquiry goes to the right place."],
-  ["11:43 pm", "It offers times and books one", "The times come from your real calendar."],
-  ["11:43 pm", "It saves the details", "To your calendar, CRM and Google Sheets."],
-  ["9:00 am", "It sends a reminder", "Customers who went quiet get a follow-up."],
-  ["Any time", "Your team steps in", "Questions that need a person go to whoever is on duty."],
+const STEPS: StoryStep[] = [
+  {
+    time: "11:42 PM",
+    title: "She messages, late",
+    body: "She asks the price and whether there is a slot tomorrow, half in Malay. Nobody at the business is awake.",
+  },
+  {
+    time: "11:42 PM",
+    title: "It answers in seconds, in her language",
+    body: "The price and a straight answer, in the language she wrote in. English, Malay or Chinese.",
+  },
+  {
+    time: "11:42 PM",
+    title: "It asks what it needs to know",
+    body: "Which branch, which service. A couple of taps, so the booking lands in the right place.",
+  },
+  {
+    time: "11:43 PM",
+    title: "It offers real slots and books one",
+    body: "Slots come from your actual calendar. She taps one and it is confirmed inside the chat.",
+  },
+  {
+    time: "11:43 PM",
+    title: "It writes everything down",
+    body: "The booking goes into your calendar, the contact into your CRM, a row into your Google Sheet. Nobody types it up the next morning.",
+  },
+  {
+    time: "9:00 AM",
+    title: "It follows up",
+    body: "A reminder before the visit with the things people ask on the day. The ones who went quiet get a nudge instead.",
+  },
+  {
+    time: "Any time",
+    title: "A person takes over when it matters",
+    body: "When a question needs judgement, it says so and hands the chat to whoever is on duty, with the whole conversation in front of them.",
+  },
+];
+
+const TILES: {
+  title: string;
+  body: string;
+  cls: string;
+  demo: React.ReactNode;
+}[] = [
+  {
+    title: "Instant replies and FAQs",
+    body: "Prices, hours, location, parking, what to bring. Answered the moment she asks, at any hour.",
+    cls: "t-faq",
+    demo: (
+      <span className="tile-chips">
+        <i>Price list</i>
+        <i>Opening hours</i>
+        <i>How to get there</i>
+      </span>
+    ),
+  },
+  {
+    title: "Qualifies and routes",
+    body: "A few questions, then the lead goes to the right branch or the right person.",
+    cls: "t-route",
+    demo: (
+      <span className="tile-route">
+        <i>New enquiry</i>
+        <b />
+        <span>
+          <i>Bangsar</i>
+          <i>Puchong</i>
+        </span>
+      </span>
+    ),
+  },
+  {
+    title: "Books in the chat",
+    body: "Real slots from your calendar, confirmed inside WhatsApp.",
+    cls: "t-book",
+    demo: (
+      <span className="tile-chips is-slots">
+        <i>11:00am</i>
+        <i>2:30pm</i>
+        <i className="is-on">6:00pm</i>
+      </span>
+    ),
+  },
+  {
+    title: "Follow-ups and broadcasts",
+    body: "Reminders before the visit, a nudge for the ones who went quiet, and campaigns to past customers.",
+    cls: "t-follow",
+    demo: (
+      <span className="tile-queue">
+        <i>
+          <b>Tomorrow 9am</b> Reminder
+        </i>
+        <i>
+          <b>In 3 days</b> Still interested?
+        </i>
+        <i>
+          <b>Next month</b> New treatment
+        </i>
+      </span>
+    ),
+  },
+  {
+    title: "Speaks her language",
+    body: "English, Malay and Chinese, and it replies in whichever one she writes in.",
+    cls: "t-lang",
+    demo: (
+      <span className="tile-langs">
+        <i>Ada slot esok?</i>
+        <i>明天有位吗？</i>
+        <i>Any slot tomorrow?</i>
+      </span>
+    ),
+  },
+  {
+    title: "Connects to what you run",
+    body: "Your calendar or booking system, your CRM, and Google Sheets.",
+    cls: "t-connect",
+    demo: (
+      <span className="tile-chips">
+        <i>Calendar</i>
+        <i>CRM</i>
+        <i>Google Sheets</i>
+      </span>
+    ),
+  },
+  {
+    title: "Hands over to a person",
+    body: "A shared inbox your whole team can answer from, and an alert to whoever is on duty.",
+    cls: "t-hand",
+    demo: (
+      <span className="tile-chips">
+        <i>Shared inbox</i>
+        <i>Staff alert</i>
+      </span>
+    ),
+  },
 ];
 
 export default function WhatsAppAutomationPage() {
   return (
-    <Page page={PAGE}>
+    <Page page={PAGE} accent="acc-wa">
       <Hero
         name="WhatsApp Automation"
         headline={
-          <Headline tone={4} before="WhatsApp automation that turns" from="messages" between="into" to="bookings" />
+          <Headline
+            tone={4}
+            before="WhatsApp automation that turns"
+            from="messages"
+            between="into"
+            to="bookings"
+          />
         }
         lead={`${DEFINITION} It replies in seconds, books real slots and follows up, day and night.`}
         actions={
@@ -123,46 +271,124 @@ export default function WhatsAppAutomationPage() {
         }
         claim="Our own number runs on it, so messaging us is the demo"
       >
-        <LanguageDemo talks={TALKS} saved={["Calendar", "CRM", "Google Sheets"]} />
+        <LanguageDemo
+          talks={TALKS}
+          saved={["Calendar", "CRM", "Google Sheets"]}
+        />
       </Hero>
 
-      <section id="story" className="hp-white">
-        <div className="hp-wrap hp-band">
-          <h2 className="hp-h2 blue hp-solo">One message, start to finish</h2>
-          <ol className="sp-pages sp-story">
-            {STORY.map(([time, title, line]) => (
-              <li key={title}>
-                <p>{time}</p>
-                <h3 className="hp-h3">{title}</h3>
-                <p>{line}</p>
-              </li>
-            ))}
+      <Kept ground="white">
+        <h2 className="hp-h2 blue">
+          Can you reply your leads within seconds, at all times?
+        </h2>
+        <p className="prose kept-lead">
+          Lunch breaks, the ride home, 11pm in bed. A message that waits until
+          morning gives her all night to book somewhere else.
+        </p>
+        <DayRibbon />
+      </Kept>
+
+      <Kept id="story">
+        <h2 className="hp-h2 blue">Watch one message become a visit</h2>
+        <WaStory steps={STEPS} />
+      </Kept>
+
+      <Kept id="calculator" ground="pale">
+        <h2 className="hp-h2 blue">Work out the revenue you could win back</h2>
+        <p className="prose kept-lead">
+          Move the sliders to match your business. It works out how many
+          bookings go elsewhere while a message waits for a reply.
+        </p>
+        <LeakCalc
+          cta={
+            <a
+              className="btn btn-act"
+              href={WA.waDemo}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              See how fast ours answers
+            </a>
+          }
+        />
+      </Kept>
+
+      <Kept ground="white">
+        <h2 className="hp-h2 blue">
+          Your front desk&rsquo;s favourite new hire
+        </h2>
+        <div className="tiles">
+          {TILES.map((t) => (
+            <div className={`tile ${t.cls}`} key={t.title}>
+              <div className="tile-demo" aria-hidden="true">
+                {t.demo}
+              </div>
+              <h3 className="h3">{t.title}</h3>
+              <p className="prose">{t.body}</p>
+            </div>
+          ))}
+        </div>
+      </Kept>
+
+      <Kept>
+        <div className="wa-official">
+          <div>
+            <h2 className="hp-h2 blue">
+              Built on the official WhatsApp Business Platform
+            </h2>
+          </div>
+          <ul className="wa-official-list">
+            <li>
+              <b>Meta&rsquo;s own API.</b> Not an unofficial tool that puts your
+              number at risk of being banned.
+            </li>
+            <li>
+              <b>One number, the whole team.</b> A shared inbox instead of one
+              phone passed around the front desk.
+            </li>
+            <li>
+              <b>Room to grow.</b> Broadcasts, templates and integrations that
+              the WhatsApp Business app on a phone cannot do.
+            </li>
+          </ul>
+        </div>
+      </Kept>
+
+      <Kept ground="blue">
+        <div className="wa-demo-grid">
+          <div>
+            <p className="wa-demo-kicker">
+              <span className="audit-dot" aria-hidden="true" />
+              Live, any hour
+            </p>
+            <h2 className="hp-h2">The demo is our own number</h2>
+            <p className="wa-demo-lead">
+              Blueprint&rsquo;s WhatsApp runs on the same automation. Message it
+              now, at any hour, ask it anything, and see how it answers and when
+              it hands you to a person.
+            </p>
+            <a
+              className="btn btn-act wa-demo-btn"
+              href={WA.waDemo}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Message {SITE.whatsappDisplay}
+            </a>
+          </div>
+          <ol className="wa-demo-try">
+            <li>Ask what we do and what it costs</li>
+            <li>Ask in Malay or Chinese</li>
+            <li>Ask something only a person could answer</li>
           </ol>
         </div>
-      </section>
+      </Kept>
 
-      <section id="calculator" className="hp-pale">
-        <div className="hp-wrap hp-band">
-          <div className="hp-head">
-            <h2 className="hp-h2 blue">What slow replies cost you</h2>
-            <p>Move the sliders to match your business.</p>
-          </div>
-          <Leak />
-        </div>
-      </section>
-
-      <section className="hp-wrap hp-band">
-        <h2 className="hp-h2 blue hp-solo">Built on the official WhatsApp Business Platform</h2>
-        <Points
-          items={[
-            ["Meta’s own system", "Unofficial tools can get your number banned."],
-            ["One number, whole team", "Everyone replies from a shared inbox."],
-            ["Messages to past customers", "Send offers and news to people who have bought from you."],
-          ]}
-        />
-      </section>
-
-      <Questions title="WhatsApp automation questions" items={PAGE.questions} href={WA.waDemo} />
+      <Questions
+        title="WhatsApp automation questions"
+        items={PAGE.questions}
+        href={WA.waDemo}
+      />
 
       <Close
         title="Message us and try it"
