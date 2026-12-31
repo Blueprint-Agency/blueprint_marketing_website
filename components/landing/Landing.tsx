@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import MobileMenu from "@/components/v2/MobileMenu";
 import { TOGETHER } from "@/lib/home";
 import {
   BRING_IN,
@@ -15,15 +14,15 @@ import {
 } from "@/lib/landing";
 import { SITE, WA } from "@/lib/site";
 import Crowd from "./Crowd";
+import DotChart from "./DotChart";
 import Headline from "./Headline";
 import HeroDemo from "./HeroDemo";
 import Money from "./Money";
-import Name from "./Name";
 import OldLinks from "./OldLinks";
 import Rebuilds from "./Rebuilds";
 import Reports from "./Reports";
+import { Bar, Chat, Foot } from "./Shell";
 import Steps from "./Steps";
-import "./landing.css";
 
 /**
  * The home page: it sells. The brand film that used to be here is /our-brand.
@@ -35,29 +34,6 @@ import "./landing.css";
  */
 
 const ringgit = (n: number) => `RM${n.toLocaleString("en-MY")}`;
-
-function Chat({ href, className, children }: { href: string; className: string; children: React.ReactNode }) {
-  return (
-    <a className={className} href={href} target="_blank" rel="noopener noreferrer">
-      {children}
-    </a>
-  );
-}
-
-/** Money as dots, 25 to a row. `rows` keeps two charts side by side in step. */
-function Dots({ amount, colour, rows = 0 }: { amount: number; colour: string; rows?: number }) {
-  const count = Math.round(amount / DOT);
-  const full = Math.max(rows, Math.ceil(count / 25));
-  return (
-    <svg className="hp-dots" viewBox={`0 0 550 ${full * 22}`} aria-hidden="true">
-      <g stroke={colour} strokeWidth="14" strokeLinecap="round" strokeDasharray="0 22" fill="none">
-        {Array.from({ length: Math.ceil(count / 25) }, (_, i) => (
-          <path key={i} d={`M11 ${11 + i * 22}H${(11 + 22 * (Math.min(25, count - i * 25) - 1) + 0.1).toFixed(1)}`} />
-        ))}
-      </g>
-    </svg>
-  );
-}
 
 function Rows({ items }: { items: typeof BRING_IN }) {
   return (
@@ -81,31 +57,12 @@ export default function Landing() {
   return (
     <div className="hp">
       <OldLinks />
-      <header className="hp-bar">
-        <div className="hp-wrap">
-          <Link className="hp-name" href="/">
-            Blueprint
-          </Link>
-          <nav aria-label="Main">
-            <a href="#services">Services</a>
-            <a href="#results">Results</a>
-            <a href="#who">Who we help</a>
-            <a href="#faq">FAQ</a>
-            <Link href="/our-brand">Our brand</Link>
-          </nav>
-          <div className="hp-bar-end">
-            <Chat className="hp-wa hp-compact" href={WA.general}>
-              WhatsApp us
-            </Chat>
-            <MobileMenu />
-          </div>
-        </div>
-      </header>
+      <Bar home />
 
       <main id="main">
         <section id="top" className="hp-wrap hp-hero">
           <div>
-            <Headline />
+            <Headline before="We turn" from="traffic" between="into" to="revenue" after="for Malaysian businesses" />
             <p className="hp-lead">
               {DEFINITION} We run your SEO and ads, and build the website, booking and WhatsApp systems behind them.
             </p>
@@ -151,10 +108,10 @@ export default function Landing() {
                   <p className="soft">{c.when}</p>
                   <p className="soft gap">{c.channel} spend</p>
                   <p className="hp-money">{ringgit(c.spent)}</p>
-                  <Dots amount={c.spent} colour="#EE6A3C" rows={2} />
+                  <DotChart count={Math.round(c.spent / DOT)} colour="#EE6A3C" rows={2} />
                   <p className="soft gap">Revenue</p>
                   <p className="hp-money big">{ringgit(c.back)}</p>
-                  <Dots amount={c.back} colour="#5C8DE8" />
+                  <DotChart back count={Math.round(c.back / DOT)} colour="#5C8DE8" />
                 </Money>
               ))}
             </div>
@@ -278,45 +235,7 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="hp-night hp-foot">
-        <div className="hp-wrap">
-          <Name />
-          <div className="hp-foot-grid">
-            <div>
-              <p className="soft">
-                Digital marketing agency in Malaysia
-              </p>
-            </div>
-            {[
-              { head: "Marketing", links: BRING_IN.map((s) => [s.name, s.href]) },
-              { head: "Systems", links: TURN_INTO_BOOKINGS.map((s) => [s.name, s.href]) },
-              {
-                head: "Blueprint",
-                links: [
-                  ["Our brand", "/our-brand"],
-                  ["All services", "/services"],
-                  ["Results", "#results"],
-                  ["FAQ", "#faq"],
-                  ["Contact", "#contact"],
-                ],
-              },
-            ].map((g) => (
-              <nav key={g.head} aria-label={g.head}>
-                <p className="hp-foot-head">{g.head}</p>
-                {g.links.map(([name, href]) => (
-                  <Link key={name} href={href}>
-                    {name}
-                  </Link>
-                ))}
-              </nav>
-            ))}
-          </div>
-          <p className="hp-legal">
-            © {new Date().getFullYear()} {SITE.legalName}, company registration number {SITE.registration}. Malaysia and
-            Singapore.
-          </p>
-        </div>
-      </footer>
+      <Foot home />
     </div>
   );
 }

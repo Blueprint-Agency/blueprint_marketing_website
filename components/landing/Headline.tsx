@@ -7,8 +7,13 @@ import { Brush, calm, clamp, DAY, ease, grid, loop, mask, type Mask, pen, rnd, s
  * The headline does what it says. "traffic" is people in the four source
  * colours, moving through the letters; they pour down and fill "revenue".
  * Then it rests. Scrolling or pointing at it gets the traffic moving again.
+ *
+ * On a service page the same thing happens to that page's own two words. `search`
+ * is for SEO: everyone is searching (ink), and some of them find you (blue).
  */
-export default function Headline() {
+type Props = { before: string; from: string; between: string; to: string; after?: string; search?: boolean };
+
+export default function Headline({ before, from: start, between, to: end, after, search }: Props) {
   const root = useRef<HTMLHeadingElement>(null);
   const from = useRef<HTMLSpanElement>(null);
   const to = useRef<HTMLSpanElement>(null);
@@ -20,10 +25,11 @@ export default function Headline() {
       still = calm(),
       brush = new Brush();
     if (matchMedia("(forced-colors: active)").matches || !cv.getContext("2d")) return;
+    const who = search ? (q: number) => (q < 0.5 ? 1 : 0) : source;
     let T: Mask,
       gap = 3,
       seats: [number, number][] = [],
-      start: [number, number][] = [],
+      origin: [number, number][] = [],
       road = 0,
       push = 0,
       t0 = -1,
@@ -39,12 +45,12 @@ export default function Headline() {
       gap = Math.max(1.9, size * 0.036);
       T = mask(from.current!, cv);
       seats = grid(mask(to.current!, cv), gap);
-      start = grid(T, gap);
+      origin = grid(T, gap);
     };
 
     /** Lanes of people. Each only shows where the word is. */
     const traffic = () => {
-      const r = gap * 0.5,
+      const r = gap * (search ? 0.6 : 0.5),
         n = Math.ceil(T.w / gap);
       for (let row = 0, y = gap / 2; y < T.h; row++, y += gap) {
         const pace = 0.65 + rnd(row, 3) * 0.7,
@@ -63,7 +69,7 @@ export default function Headline() {
             px += (dx / d) * k;
             py += (dy / d) * k;
           }
-          brush.dot(DAY[source(rnd(i + row * 97, 1))], px, py, r * clamp((ink - 0.1) / 0.5));
+          brush.dot(DAY[who(rnd(i + row * 97, 1))], px, py, r * clamp((ink - 0.1) / 0.5));
         }
       }
     };
@@ -76,12 +82,12 @@ export default function Headline() {
           k = (t - leave) / (0.75 + rnd(i, 6) * 0.35);
         if (k <= 0) continue;
         if (k >= 1) home++;
-        const a = start[Math.floor(rnd(i, 7) * start.length)] || seats[i],
+        const a = origin[Math.floor(rnd(i, 7) * origin.length)] || seats[i],
           e = ease(k),
           drop = clamp(k) ** 2 * 0.65 + e * 0.35,
           x = a[0] + (seats[i][0] - a[0]) * e + Math.sin(k * 3.14) * (rnd(i, 8) - 0.5) * 60 * (1 - clamp(k)),
           y = a[1] + (seats[i][1] - a[1]) * drop;
-        brush.dot(DAY[k > 0.93 ? 1 : source(rnd(i, 9))], x, y, gap * (0.5 + 0.2 * Math.sin(clamp(k) * 3.14)));
+        brush.dot(DAY[k > 0.93 ? 1 : who(rnd(i, 9))], x, y, gap * (0.5 + 0.2 * Math.sin(clamp(k) * 3.14)));
       }
       return home === seats.length;
     };
@@ -153,19 +159,19 @@ export default function Headline() {
       removeEventListener("scroll", scrolled);
       delete h.dataset.dots;
     };
-  }, []);
+  }, [search]);
 
   return (
     <h1 ref={root} className="hp-live">
-      We turn{" "}
+      {before}{" "}
       <span ref={from} className="from">
-        traffic
+        {start}
       </span>{" "}
-      into{" "}
+      {between}{" "}
       <span ref={to} className="to">
-        revenue
-      </span>{" "}
-      for Malaysian businesses
+        {end}
+      </span>
+      {after && ` ${after}`}
       <canvas ref={canvas} aria-hidden="true" />
     </h1>
   );

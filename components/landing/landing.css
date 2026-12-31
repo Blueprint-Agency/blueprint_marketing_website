@@ -227,7 +227,7 @@ html:has(.hp) {
 .hp-hero h1[data-dots="run"] .to {
   color: rgb(29 74 148 / 0.16);
 }
-article[data-dots] .hp-dots:last-of-type,
+article[data-dots] .hp-dots.back,
 .hp-fig[data-dots] {
   visibility: hidden;
 }

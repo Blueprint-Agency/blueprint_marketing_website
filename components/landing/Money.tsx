@@ -6,14 +6,16 @@ import { arrive, Brush, calm, clamp, ease, loop, pen, rnd } from "./dots";
 /** One dot on the results charts is 22 units of a 550 wide drawing. */
 const CELL = 22;
 const SPENT = [238, 106, 60];
+const WAS = [152, 168, 196];
 const BACK = [92, 141, 232];
 
 /**
  * A result. The first time it is read, each orange dot of ad spend splits into
  * the blue dots it brought back. The drawings underneath are the real charts;
- * this only plays the step between them.
+ * this only plays the step between them. `visits` is the same drawing for Google
+ * visits: the first month's grow into the last month's.
  */
-export default function Money({ spent, back, children }: { spent: number; back: number; children: React.ReactNode }) {
+export default function Money({ spent, back, visits, children }: { spent: number; back: number; visits?: boolean; children: React.ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -23,6 +25,7 @@ export default function Money({ spent, back, children }: { spent: number; back: 
     if (calm() || !cv.getContext("2d")) return;
     const [a, b] = el.querySelectorAll<SVGElement>(".hp-dots"),
       brush = new Brush(),
+      from = visits ? WAS : SPENT,
       each = back / spent;
     let t0 = -1;
     const at = (box: DOMRect, own: DOMRect, i: number) => {
@@ -54,7 +57,7 @@ export default function Money({ spent, back, children }: { spent: number; back: 
           mix = clamp((k - 0.25) / 0.5),
           tone = Math.round(mix * 12) / 12;
         brush.dot(
-          `rgb(${SPENT.map((c, j) => Math.round(c + (BACK[j] - c) * tone)).join()})`,
+          `rgb(${from.map((c, j) => Math.round(c + (BACK[j] - c) * tone)).join()})`,
           s[0] + (d[0] - s[0]) * e,
           s[1] + (d[1] - s[1]) * e - Math.sin(clamp(k) * 3.14) * 16 * (0.4 + rnd(i, 4)),
           r * (0.55 + 0.45 * e),
@@ -77,7 +80,7 @@ export default function Money({ spent, back, children }: { spent: number; back: 
       run.stop();
       delete el.dataset.dots;
     };
-  }, [spent, back]);
+  }, [spent, back, visits]);
 
   return (
     <article ref={root} className="hp-live">

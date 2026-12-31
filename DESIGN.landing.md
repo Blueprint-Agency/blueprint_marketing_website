@@ -1,6 +1,7 @@
 # Home page: "We turn traffic into revenue for Malaysian businesses"
 
-Approved 2026-12-30. For `/` only. The brand film it replaced is `/our-brand`
+Approved 2026-12-30. For `/`, and from 2026-12-31 the pattern for service pages
+(first: Google SEO, on a branch, awaiting approval). The brand film it replaced is `/our-brand`
 (`DESIGN.home.md`); every other page wears the Plain world (`DESIGN.v2.md`).
 
 **Job.** Sell. An owner should know in one screen what Blueprint does, see proof
@@ -41,3 +42,14 @@ and the structured data (`app/page.tsx`). "SEO Malaysia" belongs to the SEO page
 **Files.** Words and figures `lib/landing.ts`, markup and styles
 `components/landing/` (the dots start in `dots.ts`, the four drawings are
 `figures.ts`), images and the crowd `public/landing/`.
+
+## Service pages in this look
+
+Bar, footer, buttons, headings and the closing crowd come from the home page
+(`components/landing/Shell.tsx`, `landing.css`). Each service page gets its own
+headline in the same form ("SEO that turns Google searches into customers"), its
+own example on the right, its own proof, and one dot idea that means something
+there. Google SEO: a dot is a search, then a visit; four clients' first four weeks
+grow into their last. Words in `lib/seo-page.ts`, extra styles in `seo.css` (`sp-`).
+
+Say visits when the proof is visits. No SEO client's revenue has been supplied.
